@@ -15,7 +15,7 @@ int main() {
     cin >> nomeProjeto;
     ifstream file(nomeProjeto + ".asm");
     if (!file.is_open() && !file.bad()) {
-        cerr << "Arquivo não pode ser aberto\n"; //exibe a mensagem de erro
+        cerr << "Arquivo nÃ£o pode ser aberto\n"; //exibe a mensagem de erro
         return 1;
     }
 
@@ -23,55 +23,55 @@ int main() {
     unordered_map<string, int> labels; //map que guarda os labels e suas linhas
     int nLinha = 0;
 
-    while (getline(file, linhaAtual)) { //loop que lê de linha em linha
+    while (getline(file, linhaAtual)) { //loop que lÃª de linha em linha
         nLinha++;
 
         size_t indice = linhaAtual.find(':'); //encontra indice de ':'
-        if (indice != string::npos) { //verifica se ':' foi encontrado, se não, apenas seguir lendo as linhas
-            string label = linhaAtual.substr(0, indice); //cria uma nova substring cortando a partir do início até o índice - 1
-            labels[label] = nLinha; //salva no map com o label e linha (virará endereço) do comando
+        if (indice != string::npos) { //verifica se ':' foi encontrado, se nÃ£o, apenas seguir lendo as linhas
+            string label = linhaAtual.substr(0, indice); //cria uma nova substring cortando a partir do inÃ­cio atÃ© o Ã­ndice - 1
+            labels[label] = nLinha; //salva no map com o label e linha (virarÃ¡ endereÃ§o) do comando
         }
 
     }
 
-    file.close(); //lê o arquivo pela primeira vez pegando os labels
+    file.close(); //lÃª o arquivo pela primeira vez pegando os labels
 
-    //criando o arquivo binário
-    ofstream bin(nomeProjeto + ".bin"); //cria um arquivo binário com o nome do projeto
+    //criando o arquivo binÃ¡rio
+    ofstream bin(nomeProjeto + ".bin"); //cria um arquivo binÃ¡rio com o nome do projeto
     ofstream hex(nomeProjeto + ".hex"); //cria um arquivo hexadecimal com o nome do projeto
     hex << "v2.0 raw" << '\n';
 
 
-    file.open(nomeProjeto + ".asm"); //abre o arquivo pela segunda vez para ai realmente transformar em binário
+    file.open(nomeProjeto + ".asm"); //abre o arquivo pela segunda vez para ai realmente transformar em binÃ¡rio
     if (!file.is_open() && !file.bad()) {
-        cerr << "Arquivo não pode ser aberto\n"; //exibe a mensagem de erro
+        cerr << "Arquivo nÃ£o pode ser aberto\n"; //exibe a mensagem de erro
         return 1;
     }
 
     nLinha = 0;
-    while (getline(file, linhaAtual)) { //loop que lê de linha em linha
+    while (getline(file, linhaAtual)) { //loop que lÃª de linha em linha
 
         size_t indice = linhaAtual.find(':'); //encontra indice de ':'
-        if (indice != string::npos) { //verifica se ':' foi encontrado, se não, apenas seguir lendo as linhas
+        if (indice != string::npos) { //verifica se ':' foi encontrado, se nÃ£o, apenas seguir lendo as linhas
             //apaga a parte do label da linha atual
             linhaAtual = linhaAtual.erase(0, indice+1);
         }
         
 
-        while (linhaAtual.find('\t') != string::npos) { //enquanto houver tabulação na linha
+        while (linhaAtual.find('\t') != string::npos) { //enquanto houver tabulaÃ§Ã£o na linha
 			linhaAtual.erase(linhaAtual.find('\t'), 1); //remove o '\t' da linha atual
 		}
-        while (linhaAtual[0] == ' ') { //enquanto houver espaço no início da linha)
-            linhaAtual.erase(0, 1); //remove o espaço do início da linha atual
+        while (linhaAtual[0] == ' ') { //enquanto houver espaÃ§o no inÃ­cio da linha)
+            linhaAtual.erase(0, 1); //remove o espaÃ§o do inÃ­cio da linha atual
         }
 
 
-        indice = linhaAtual.find(' '); //encontra indice de ' ', pois a string está como "comando regis1, regis2..."   
+        indice = linhaAtual.find(' '); //encontra indice de ' ', pois a string estÃ¡ como "comando regis1, regis2..."   
         string comando = linhaAtual.substr(0, indice); //obtem apenas o comando da linha atual
-        string linhaSemComando = linhaAtual.substr(indice + 1, linhaAtual.length()); //nova substring cortando a partir do fim do comando até o final da string completa
+        string linhaSemComando = linhaAtual.substr(indice + 1, linhaAtual.length()); //nova substring cortando a partir do fim do comando atÃ© o final da string completa
   
         
-        //comparando o comando atual com os possíveis comandos para chamar respectivas funções
+        //comparando o comando atual com os possÃ­veis comandos para chamar respectivas funÃ§Ãµes
         string binario, hexadecimal;
         binario = comandoAtual(linhaSemComando, comando, labels, nLinha);
         hexadecimal = binarioParaHexadecimal(binario);
