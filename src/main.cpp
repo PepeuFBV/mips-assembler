@@ -15,7 +15,7 @@ using namespace std;
 
 struct Instruction {
     int line;
-    string text;
+    string_view text; // points into the source buffer
 };
 
 bool isValidLabel(string_view label) {
@@ -47,8 +47,8 @@ int main() {
         return 1;
     }
 
-    istringstream lines(source);
-    string currentLine;
+    string_view remaining = source;
+    if (remaining.substr(0, 3) == "\xEF\xBB\xBF") remaining.remove_prefix(3); // UTF-8 BOM
     LabelMap labels; // maps each label to its instruction index
     vector<Instruction> instructions;
     int lineNumber = 0;
@@ -58,11 +58,12 @@ int main() {
     hex << "v2.0 raw" << '\n';
 
     try {
-        while (getline(lines, currentLine)) { // first pass: strip comments and blanks, collect labels
+        while (!remaining.empty()) { // first pass: strip comments and blanks, collect labels
+            size_t newline = remaining.find('\n');
+            string_view line = remaining.substr(0, newline);
+            remaining.remove_prefix(newline == string_view::npos ? remaining.size() : newline + 1);
             lineNumber++;
-            if (lineNumber == 1 && currentLine.rfind("\xEF\xBB\xBF", 0) == 0) currentLine.erase(0, 3); // UTF-8 BOM
 
-            string_view line = currentLine;
             string_view text = trim(line.substr(0, line.find('#')));
             size_t colon;
             while ((colon = text.find(':')) != string_view::npos) {
@@ -72,7 +73,7 @@ int main() {
                 text = trim(text.substr(colon + 1));
             }
 
-            if (!text.empty()) instructions.push_back({ lineNumber, string(text) });
+            if (!text.empty()) instructions.push_back({ lineNumber, text });
         }
 
         for (size_t i = 0; i < instructions.size(); i++) { // second pass: assemble each instruction
