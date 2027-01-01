@@ -47,10 +47,8 @@ Operands splitOperands(string_view line, size_t expected) {
 	for (size_t i = 0; i < expected; i++) {
 		size_t comma = line.find(',', start);
 		operands[i] = trim(line.substr(start, comma - start));
-		start = comma + 1;
-	}
-	for (size_t i = 0; i < expected; i++) {
 		if (operands[i].empty()) throw invalid_argument("missing operand");
+		start = comma + 1;
 	}
 	return operands;
 }
