@@ -2,9 +2,9 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include "Instructions.h"
-#include "Registers.h"
-#include "Converter.h"
+#include "instructions.h"
+#include "registers.h"
+#include "converter.h"
 
 using namespace std;
 

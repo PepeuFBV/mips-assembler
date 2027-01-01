@@ -1,8 +1,8 @@
 #include <iostream>
 #include <string>
 #include <unordered_map>
-#include "Instructions.h"
-#include "Commands.h"
+#include "instructions.h"
+#include "commands.h"
 
 using namespace std;
 

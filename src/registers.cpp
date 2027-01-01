@@ -2,8 +2,8 @@
 #include <string>
 #include <vector>
 #include <unordered_map>
-#include "Registers.h"
-#include "Converter.h"
+#include "registers.h"
+#include "converter.h"
 
 using namespace std;
 

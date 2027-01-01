@@ -1,7 +1,7 @@
 #include <iostream>
 #include <string>
 #include <map>
-#include "Converter.h"
+#include "converter.h"
 
 using namespace std;
 
