@@ -175,8 +175,3 @@ These are current behaviours, confirmed by running the program. None is fixed ye
 - **An unknown register** prints `Error: unknown register!` and exits with status 0. It leaves empty `.bin` and `.hex` files.
 - **An unknown mnemonic crashes the program**, as in `foo $t0, $t1`, and leaves empty output files.
 - **Assembler directives crash the program**, as in `.text`.
-
-## Group
-
-- Pedro Figueira
-- Erick Patrick
