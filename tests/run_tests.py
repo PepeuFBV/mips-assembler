@@ -102,6 +102,7 @@ LINE_ERRORS = [
     ("hex_shamt", "sll $t0, $t1, 0x1\n", "invalid number '0x1'", 1),
     ("hex_offset", "lw $t0, 0x4($t1)\n", "invalid number '0x4'", 1),
     ("empty_offset", "lw $t0, ($t1)\n", "invalid number ''", 1),
+    ("unknown_opcode", "foo $t0\n", "unknown instruction 'foo'", 1),
 ]
 
 INVALID_REGISTER = [
