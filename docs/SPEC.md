@@ -6,7 +6,7 @@ This is an English summary of the assignment in [assignment_spec_pt.pdf](assignm
 
 - Input: a text file with MIPS assembly code, extension `.asm`, with no syntax errors.
 - Only instructions are required. Assembler directives such as `.data` and `.text` are not.
-- Binary output: one instruction per line, written as 32 characters of `0` and `1`.
+- Binary output: the PDF shows it as an example listing, one instruction per line as 32 characters of `0` and `1`. This assembler also writes it (see `src/sample.bin`).
 - Hex output: a text file with extension `.hex` in Logisim's `v2.0 raw` format.
   - The first line is the header `v2.0 raw`.
   - Each instruction is one zero-padded 8-digit hex word. Words are separated by single spaces.
@@ -64,6 +64,8 @@ The assembler must handle 31 instructions: 18 in R format, 11 in I format and 2 
 Field widths: R format is op (6), rs (5), rt (5), rd (5), shamt (5), funct (6). I format is op (6), rs (5), rt (5), immediate (16). J format is op (6), address (26).
 
 The tables show field values for the example syntax. Register fields follow the registers in the operands. `op` and `funct` are fixed for each instruction.
+
+The PDF's tables also show numeric operands for branches and jumps (`beq $8, $9, 3`, `bne $8, $9, 3`, `j 1000`, `jal 1000`). There the number goes directly into the immediate or address field.
 
 ### R format
 
