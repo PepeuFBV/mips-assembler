@@ -26,3 +26,12 @@ jobs:
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
       - run: cmake --build build --config Release
       - run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+
+  ci-ok:
+    if: ${{ always() }} # a skipped required check would count as passed
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULT: ${{ needs.build-and-test.result }}
+        run: test "$RESULT" = success
