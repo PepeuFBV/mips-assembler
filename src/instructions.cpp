@@ -19,14 +19,14 @@ unordered_map<string, ptrFunc> declarandoMaps(void) {
 	func["mflo"] = mflo;
 	func["mult"] = mult;
 	func["multu"] = multu;
-	func["div"] = divF; //plvr reservada
+	func["div"] = divF; // reserved word
 	func["divu"] = divu;
 	func["add"] = add;
 	func["addu"] = addu;
 	func["sub"] = sub;
 	func["subu"] = subu;
-	func["and"] = andF; //plvr reservada
-	func["or"] = orF; //plvr reservada
+	func["and"] = andF; // reserved word
+	func["or"] = orF; // reserved word
 	func["slt"] = slt;
 	func["sltu"] = sltu;
 	func["mul"] = mul;
@@ -182,7 +182,7 @@ string subu(string linhaAtual) {
 	return resultado;
 }
 
-string andF(string linhaAtual) { // não tenho certeza se é "andf" no seu
+string andF(string linhaAtual) { // `and` is a reserved word
 	string opcode = decimalParaBin(0, 6);
 	string function = decimalParaBin(36, 6);
 	string shamt = decimalParaBin(0, 5);
@@ -191,7 +191,7 @@ string andF(string linhaAtual) { // não tenho certeza se é "andf" no seu
 	return resultado;
 }
 
-string orF(string linhaAtual) { // não tenho certeza se é "orf" no seu
+string orF(string linhaAtual) { // `or` is a reserved word
 	string opcode = decimalParaBin(0, 6);
 	string function = decimalParaBin(37, 6);
 	string shamt = decimalParaBin(0, 5);
