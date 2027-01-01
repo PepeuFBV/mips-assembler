@@ -55,7 +55,7 @@ v2.0 raw
 00001000000100000000000000000001
 ```
 
-If `<name>.asm` does not exist, the program prints `Error: could not open file` and exits with status 1. Any other error prints `Error: <message> on line N` and exits with status 1, where N counts every line of the file, blank and comment lines included.
+If `<name>.asm` does not exist, the program prints `Error: could not open file` and exits with status 1. If it opens but cannot be read, as a directory does on Linux, the program prints `Error: could not read file` and exits with status 1. An error in the source prints `Error: <message> on line N` and exits with status 1, where N counts every line of the file, blank and comment lines included.
 
 The output files are written only after every line has assembled. After an assembly error, the program writes no files and leaves any from an earlier run unchanged. If an output file cannot be written, it prints `Error: could not write output files` and exits with status 1.
 
