@@ -5,7 +5,7 @@ Only the instructions listed in [docs/SPEC.md](docs/SPEC.md) are supported.
 
 ## Build and test
 
-Requires CMake 3.20+, a C++17 compiler and Python 3.
+Requires CMake 3.20+, a C++17 compiler and Python 3. The `.devcontainer/` folder provides these tools.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -15,14 +15,9 @@ ctest --test-dir build -C Release --output-on-failure
 
 The test step runs `tests/run_tests.py` against the built binary. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
 
-Run it from the folder that contains `<name>.asm`. It asks for the project name without the extension, then reads `<name>.asm` and writes `<name>.bin` and `<name>.hex` in the current directory:
+Run it from the folder that contains `<name>.asm`. It asks for the project name without the extension and writes `<name>.bin` and `<name>.hex` there.
 
-```text
-Enter the project name: prog
-Files prog.bin and prog.hex created successfully!
-```
-
-Visual Studio can open this folder directly as a CMake project. The `.devcontainer/` folder provides the tools.
+Visual Studio can open this folder directly as a CMake project. A program started from Visual Studio runs in its build output folder, so copy the `.asm` file there or run the program from a terminal.
 
 ---
 ### Group:
