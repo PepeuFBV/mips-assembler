@@ -14,7 +14,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage) and `src/sample.asm`, and compares the `.bin` and `.hex` files with the expected output. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
+The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, and branches forward, backward and to the same line. The script also checks that out-of-range values exit with status 1. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
 
 Visual Studio can open this folder directly as a CMake project. A program started from Visual Studio runs in its build output folder, so copy the `.asm` file there or run the program from a terminal.
 
@@ -83,7 +83,12 @@ Both passes count every line, so each line must hold one instruction (optionally
 - A label is a name followed by `:` at the start of a line, before its instruction: `L1: add $t0, $s1, $s2`. A label on a line of its own is not supported (see [known limitations](#known-limitations)).
 - Separate operands with commas and put a space after each comma.
 - Registers are written `$name` or `$number` (`$0` to `$31`). See the [registers](#registers) table.
-- Immediates are decimal numbers. `lw` and `sw` take an offset and a base register: `lw $t0, 4($t1)`.
+- Immediates are decimal numbers, and negative values are written with a minus sign: `addi $t0, $t1, -1`. `lw` and `sw` take an offset and a base register: `lw $t0, 4($t1)`.
+- Values must be in range. A value outside its range prints `Error: value out of range (MIN to MAX)!` and exits with status 1:
+  - Register numbers, such as `$31`: 0 to 31.
+  - Shift amounts in `sll` and `srl`: 0 to 31.
+  - Immediates, and the offsets of `lw` and `sw`: -32768 to 65535.
+  - Branch offsets for `beq` and `bne`, in instructions: -32768 to 32767.
 - `beq`, `bne`, `j` and `jal` take a label name as their target.
 - The program starts at address `0x00400000`. Instruction `n`, counting from 0, is at `0x00400000 + 4n`.
 - Comments and assembler directives such as `.text` are not supported.
@@ -168,10 +173,8 @@ These are current behaviours, confirmed by running the program. None is fixed ye
 - **Labels must start at column 0.** With leading spaces, as in `  L1: add $t0, $s1, $s2`, a jump to `L1` is encoded with the wrong target and no error.
 - **Put a space after each comma.** `add $t0,$s1,$s2` is encoded wrongly instead of as `02324020`, with no error. The wrong word differs between builds.
 - **`$sp` is not recognised.** `addi $sp, $sp, 4` produces an unpredictable word, which differs between builds, with no error. Write `$29` instead: `addi $29, $29, 4` gives `23bd0004`.
-- **Negative numbers are one too low.** `addi $t0, $t1, -1` is encoded as `2128fffe` (-2), and `lw $t0, -4($t1)` as `8d28fffb` (-5).
-- **Branch offsets are wrong for forward branches and for a branch to its own line.** In `beq $t0, $t1, L2`, `add $t0, $s1, $s2`, `L2: sub $t0, $s1, $s2`, the branch is encoded as `11090002`, but the offset should be 1 (`11090001`). `L1: beq $t0, $t1, L1` is encoded with offset 0 instead of -1. Backward branches are correct.
 - **Numeric targets and undefined labels are not reported.** Branch and jump targets are always looked up as label names, so `beq $t0, $t1, 3`, `j 1000` and a misspelled label are all encoded with a wrong target and no error.
 - **Hex immediates are read as 0.** `addi $t0, $t1, 0xFF` is encoded as `21280000` (immediate 0), with no error.
-- **An unknown register** prints `Error: unknown register!` and exits with status 0. It leaves empty `.bin` and `.hex` files.
+- **An unknown register** such as `$foo` prints `Error: unknown register!` and exits with status 0. It leaves empty `.bin` and `.hex` files. Some invalid names, such as `$s9` or `$v5`, are not reported and produce an unpredictable word.
 - **An unknown mnemonic crashes the program**, as in `foo $t0, $t1`, and leaves empty output files.
 - **Assembler directives crash the program**, as in `.text`.
