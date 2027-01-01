@@ -6,7 +6,7 @@ It supports the 31 instructions listed [below](#instructions). [docs/SPEC.md](do
 
 ## Build and test
 
-Requires CMake 3.20+, a C++17 compiler and Python 3. The `.devcontainer/` folder provides a C++ development environment.
+Requires CMake 3.24+, a C++17 compiler and Python 3. The `.devcontainer/` folder provides a C++ development environment.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
