@@ -15,7 +15,7 @@ int main() {
     cin >> projectName;
     ifstream file(projectName + ".asm");
     if (!file.is_open() && !file.bad()) {
-        cerr << "Error: could not open file\n"; // report the error
+        cerr << "Error: could not open file\n";
         return 1;
     }
 
@@ -23,55 +23,52 @@ int main() {
     unordered_map<string, int> labels; // maps each label to its line number
     int lineNumber = 0;
 
-    while (getline(file, currentLine)) { // read line by line
+    while (getline(file, currentLine)) {
         lineNumber++;
 
-        size_t index = currentLine.find(':'); // find the ':'
-        if (index != string::npos) { // only lines with ':' have a label
-            string label = currentLine.substr(0, index); // the label is everything before ':'
-            labels[label] = lineNumber; // store the line number, later turned into an address
+        size_t index = currentLine.find(':');
+        if (index != string::npos) {
+            string label = currentLine.substr(0, index);
+            labels[label] = lineNumber;
         }
 
     }
 
     file.close(); // first pass done: labels collected
 
-    // create the output files
-    ofstream bin(projectName + ".bin"); // binary text output, named after the project
-    ofstream hex(projectName + ".hex"); // hexadecimal output, named after the project
+    ofstream bin(projectName + ".bin");
+    ofstream hex(projectName + ".hex");
     hex << "v2.0 raw" << '\n';
 
 
     file.open(projectName + ".asm"); // second pass: assemble each line
     if (!file.is_open() && !file.bad()) {
-        cerr << "Error: could not open file\n"; // report the error
+        cerr << "Error: could not open file\n";
         return 1;
     }
 
     lineNumber = 0;
-    while (getline(file, currentLine)) { // read line by line
+    while (getline(file, currentLine)) {
 
-        size_t index = currentLine.find(':'); // find the ':'
-        if (index != string::npos) { // only lines with ':' have a label
-            // remove the label from the line
+        size_t index = currentLine.find(':');
+        if (index != string::npos) {
             currentLine = currentLine.erase(0, index+1);
         }
         
 
-        while (currentLine.find('\t') != string::npos) { // while the line has a tab
-			currentLine.erase(currentLine.find('\t'), 1); // remove the tab
+        while (currentLine.find('\t') != string::npos) {
+			currentLine.erase(currentLine.find('\t'), 1);
 		}
-        while (currentLine[0] == ' ') { // while the line starts with a space
-            currentLine.erase(0, 1); // remove the leading space
+        while (currentLine[0] == ' ') {
+            currentLine.erase(0, 1);
         }
 
 
         index = currentLine.find(' '); // the line is now "mnemonic reg1, reg2, ..."
-        string mnemonic = currentLine.substr(0, index); // the mnemonic
-        string operands = currentLine.substr(index + 1, currentLine.length()); // everything after the mnemonic
+        string mnemonic = currentLine.substr(0, index);
+        string operands = currentLine.substr(index + 1, currentLine.length());
   
         
-        // encode the instruction
         string binary, hexadecimal;
         binary = assembleInstruction(operands, mnemonic, labels, lineNumber);
         hexadecimal = binaryToHex(binary);

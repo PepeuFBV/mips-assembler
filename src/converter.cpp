@@ -17,7 +17,7 @@ string decimalToBinary(int number, int bitWidth) {
 			binary = "0" + binary;
 		}
 	}
-	else { // negative number
+	else {
 		number = number * -1;
 		while (number > 0) {
 			if (number % 2 == 0) binary = "1" + binary;
@@ -150,13 +150,13 @@ string registerToBinary(string reg, int bitWidth) {
 	return decimalToBinary(regNumber,bitWidth);
 }
 
-string binaryToHex(string binary) { // 32 characters in, written left to right
+string binaryToHex(string binary) {
 	string hexadecimal, nibble;
 
-	for (int k = 0; k < 31; k += 4) { // split into groups of 4 bits
+	for (int k = 0; k < 31; k += 4) {
 		nibble = binary.substr(k, 4);
 
-		map<string, char> hexMap = { // every possible nibble
+		map<string, char> hexMap = {
 		{"0000", '0'}, {"0001", '1'}, {"0010", '2'}, {"0011", '3'},
 		{"0100", '4'}, {"0101", '5'}, {"0110", '6'}, {"0111", '7'},
 		{"1000", '8'}, {"1001", '9'}, {"1010", 'a'}, {"1011", 'b'},
@@ -168,7 +168,7 @@ string binaryToHex(string binary) { // 32 characters in, written left to right
 		hexadecimal += digit;
 	}
 
-	while (hexadecimal.length() < 8) { // left-pad to 8 digits
+	while (hexadecimal.length() < 8) {
 		hexadecimal.insert(0, "0");
 	}
 

@@ -19,14 +19,14 @@ unordered_map<string, InstructionFn> createInstructionMap(void) {
 	func["mflo"] = mflo;
 	func["mult"] = mult;
 	func["multu"] = multu;
-	func["div"] = divF; // clashes with std::div
+	func["div"] = divF; // F suffix: `div` clashes with std::div, `and` and `or` are reserved words
 	func["divu"] = divu;
 	func["add"] = add;
 	func["addu"] = addu;
 	func["sub"] = sub;
 	func["subu"] = subu;
-	func["and"] = andF; // reserved word
-	func["or"] = orF; // reserved word
+	func["and"] = andF;
+	func["or"] = orF;
 	func["slt"] = slt;
 	func["sltu"] = sltu;
 	func["mul"] = mul;
@@ -182,7 +182,7 @@ string subu(string currentLine) {
 	return result;
 }
 
-string andF(string currentLine) { // `and` is a reserved word
+string andF(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(36, 6);
 	string shamt = decimalToBinary(0, 5);
@@ -191,7 +191,7 @@ string andF(string currentLine) { // `and` is a reserved word
 	return result;
 }
 
-string orF(string currentLine) { // `or` is a reserved word
+string orF(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(37, 6);
 	string shamt = decimalToBinary(0, 5);
