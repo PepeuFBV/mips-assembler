@@ -134,7 +134,7 @@
     <ClCompile Include="Commands.cpp" />
     <ClCompile Include="Instructions.cpp" />
     <ClCompile Include="Converter.cpp" />
-    <ClCompile Include="Main.cpp" />
+    <ClCompile Include="main.cpp" />
     <ClCompile Include="Registers.cpp" />
   </ItemGroup>
   <ItemGroup>
