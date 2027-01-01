@@ -92,6 +92,17 @@ B: beq $sp, $sp, B
 
 TRAILING_SPACE_CASE = case("trailing_space", "jr $ra  \nadd $t0, $s1, $s2 \r\n", ["03e00008", "02324020"])
 
+NUMERIC_TARGETS_CASE = case("numeric_targets", """\
+beq $8, $9, 3
+bne $8, $9, 3
+j 1000
+jal 1000
+beq $8, $9, -32768
+bne $8, $9, 32767
+j 0
+jal 67108863
+""", ["11090003", "15090003", "080003e8", "0c0003e8", "11098000", "15097fff", "08000000", "0fffffff"])
+
 # Each entry is (name, source, message after "Error: ", source line)
 LINE_ERRORS = [
     ("line_of_range_error", "jr $ra\naddi $t0, $t1, 32768\n", "value out of range (-32768 to 32767)", 2),
@@ -115,6 +126,12 @@ LINE_ERRORS = [
     ("no_base", "sw $t0, 4\n", "invalid memory operand '4'", 1),
     ("undefined_jump_label", "j nowhere\n", "undefined label 'nowhere'", 1),
     ("undefined_branch_label", "jr $ra\nbeq $t0, $t1, nowhere\n", "undefined label 'nowhere'", 2),
+    ("hex_jump", "j 0x100\n", "invalid number '0x100'", 1),
+    ("suffixed_branch", "beq $t0, $t1, 3x\n", "invalid number '3x'", 1),
+    ("jump_negative", "j -1\n", "value out of range (0 to 67108863)", 1),
+    ("jump_high", "jal 67108864\n", "value out of range (0 to 67108863)", 1),
+    ("numeric_branch_high", "beq $t0, $t1, 32768\n", "value out of range (-32768 to 32767)", 1),
+    ("numeric_branch_low", "bne $t0, $t1, -32769\n", "value out of range (-32768 to 32767)", 1),
 ]
 
 INVALID_REGISTER = [
@@ -211,6 +228,7 @@ def main():
         NUMERIC_REGISTERS_CASE,
         SP_CASE,
         TRAILING_SPACE_CASE,
+        NUMERIC_TARGETS_CASE,
     ]
     results = [run_case(binary, *case) for case in cases]
     results += [run_error_case(binary, *error_case, "Error: value out of range") for error_case in OUT_OF_RANGE]
