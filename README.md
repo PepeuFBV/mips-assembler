@@ -14,15 +14,23 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-CI also passes `-DCMAKE_COMPILE_WARNING_AS_ERROR=ON`, so it fails on compiler warnings, which the commands above do not.
+CI also passes `-DCMAKE_COMPILE_WARNING_AS_ERROR=ON`, so it fails on compiler warnings, which the commands above do not. CI builds and runs the tests on Ubuntu 24.04 and Windows only; macOS is not tested.
 
-The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, branches forward, backward and to the same line, every register name and number, `$sp` included, comments, blank lines, tabs, CRLF line endings, memory operands, numeric branch and jump targets, and a source with no instructions. The error cases check that invalid input exits with status 1, prints its error message with the line number and writes no output files. Further cases check that a source that cannot be read and an output that cannot be written are reported. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
+The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, branches forward, backward and to the same line, every register name and number, `$sp` included, comments, blank lines, tabs, CRLF line endings, memory operands, numeric branch and jump targets, and a source with no instructions. The error cases check that invalid input exits with status 1, prints its error message with the line number and writes no output files. Further cases check that a source that cannot be read and an output that cannot be written are reported. The command-line cases check an argument with and without `.asm`, a path with spaces, a missing file and too many arguments. The prompt cases check a name with spaces and a name padded with spaces. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
 
 Visual Studio can open this folder directly as a CMake project. A program started from Visual Studio runs in its build output folder, so copy the `.asm` file there or run the program from a terminal.
 
 ## Usage
 
-Run the program from the folder that holds the source file. It asks for the project name, without the `.asm` extension, reads `<name>.asm` from the current folder, and writes `<name>.bin` and `<name>.hex` there.
+The program reads a `.asm` source file and writes `<name>.bin` and `<name>.hex` in the same folder as the source. It takes the file name from the command line or asks for it at a prompt.
+
+### Command line
+
+```text
+mips-assembler <file>
+```
+
+`<file>` can include folders and spaces, and can end in `.asm` or not: `mips-assembler demo.asm` and `mips-assembler demo` read the same file. Passing more than one argument prints `Usage: mips-assembler [file[.asm]]` and exits with status 1.
 
 For example, save this as `demo.asm`:
 
@@ -33,11 +41,10 @@ L2: addi $t1, $s3, 7
     j L2
 ```
 
-Then run the binary from that folder:
+Then run the binary with the file name:
 
 ```text
-$ /path/to/mips-assembler/build/mips-assembler
-Enter the project name: demo
+$ /path/to/mips-assembler/build/mips-assembler demo.asm
 Files demo.bin and demo.hex created successfully!
 ```
 
@@ -57,19 +64,37 @@ v2.0 raw
 00001000000100000000000000000001
 ```
 
-If `<name>.asm` does not exist, the program prints `Error: could not open file` and exits with status 1. If it opens but cannot be read, as a directory does on Linux, the program prints `Error: could not read file` and exits with status 1. An error in the source prints `Error: <message> on line N` and exits with status 1, where N counts every line of the file, blank and comment lines included.
+### Interactive mode
+
+Run the binary with no arguments. It asks for the name without the `.asm` extension:
+
+```text
+$ /path/to/mips-assembler/build/mips-assembler
+Enter the project name: demo
+Files demo.bin and demo.hex created successfully!
+```
+
+The name is read as a whole line, so it can contain folders and spaces. Spaces at its ends are removed.
+
+If the source file does not exist, the program prints `Error: could not open file` and exits with status 1. If it opens but cannot be read, as a directory does on Linux, the program prints `Error: could not read file` and exits with status 1. An error in the source prints `Error: <message> on line N` and exits with status 1, where N counts every line of the file, blank and comment lines included.
 
 The output files are written only after every line has assembled. After an assembly error, the program writes no files and leaves any from an earlier run unchanged. If an output file cannot be written, it prints `Error: could not write output files` and exits with status 1.
 
 ## Loading the .hex file into Logisim
 
-The `.hex` file uses the `v2.0 raw` format that Logisim reads for memory contents. Each instruction is one 32-bit word, so set the ROM or RAM component's data bit width to 32 and load the `.hex` file as its contents.
+The `.hex` file uses the `v2.0 raw` format that Logisim reads for memory contents. Each instruction is one 32-bit word, so:
+
+1. Add a ROM or RAM component and set its data bit width to 32.
+2. Set its address width so that it has at least one address per instruction.
+3. Open the component's Contents and load the `.hex` file into it.
+
+Logisim counts addresses in words from 0, so instruction `n` is at Logisim address `n`, not at `0x00400000 + 4n`.
 
 ## Architecture
 
 The source is in `src/`:
 
-- `main.cpp` asks for the project name, checks label names, runs both passes, and writes the `.bin` and `.hex` files.
+- `main.cpp` takes the project name from the command line or asks for it, checks label names, runs both passes, and writes the `.bin` and `.hex` files.
 - `instructions.cpp` has `assembleInstruction`, which finds the mnemonic in one table that gives each instruction's format, opcode and funct, or reports `unknown instruction`. It builds the 32-bit word from the operands by that format. Branches and jumps also use the label table and the instruction index.
 - `registers.cpp` parses register operands (`$name` or `$number`), splits the operands and checks their count, and looks up labels.
 - `converter.cpp` parses decimal numbers with range checks, trims whitespace, and converts a word to its binary and hex text.
@@ -174,4 +199,5 @@ All 32 registers can be written by number (`$0` to `$31`) or by name.
 
 These are current behaviours, confirmed by running the program.
 
-- **The project name ends at the first space.** Entering `my prog` reads `my.asm` and writes `my.bin` and `my.hex`.
+- **The prompt takes the name without `.asm`.** Typing `demo.asm` opens `demo.asm.asm` and prints `Error: could not open file`.
+- **Only a lowercase `.asm` is removed from an argument.** `PROG.ASM` opens `PROG.ASM.asm` and prints `Error: could not open file`.
