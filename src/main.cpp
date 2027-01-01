@@ -19,16 +19,16 @@ int main() {
         return 1;
     }
 
-    string line;
+    string currentLine;
     unordered_map<string, int> labels; // maps each label to its line number
     int lineNumber = 0;
 
-    while (getline(file, line)) { // read line by line
+    while (getline(file, currentLine)) { // read line by line
         lineNumber++;
 
-        size_t position = line.find(':'); // find the ':'
+        size_t position = currentLine.find(':'); // find the ':'
         if (position != string::npos) { // only lines with ':' have a label
-            string label = line.substr(0, position); // the label is everything before ':'
+            string label = currentLine.substr(0, position); // the label is everything before ':'
             labels[label] = lineNumber; // store the line number, later turned into an address
         }
 
@@ -49,26 +49,26 @@ int main() {
     }
 
     lineNumber = 0;
-    while (getline(file, line)) { // read line by line
+    while (getline(file, currentLine)) { // read line by line
 
-        size_t position = line.find(':'); // find the ':'
+        size_t position = currentLine.find(':'); // find the ':'
         if (position != string::npos) { // only lines with ':' have a label
             // remove the label from the line
-            line = line.erase(0, position+1);
+            currentLine = currentLine.erase(0, position+1);
         }
         
 
-        while (line.find('\t') != string::npos) { // while the line has a tab
-			line.erase(line.find('\t'), 1); // remove the tab
+        while (currentLine.find('\t') != string::npos) { // while the line has a tab
+			currentLine.erase(currentLine.find('\t'), 1); // remove the tab
 		}
-        while (line[0] == ' ') { // while the line starts with a space
-            line.erase(0, 1); // remove the leading space
+        while (currentLine[0] == ' ') { // while the line starts with a space
+            currentLine.erase(0, 1); // remove the leading space
         }
 
 
-        position = line.find(' '); // the line is now "mnemonic reg1, reg2, ..."
-        string mnemonic = line.substr(0, position); // the mnemonic
-        string operands = line.substr(position + 1, line.length()); // everything after the mnemonic
+        position = currentLine.find(' '); // the line is now "mnemonic reg1, reg2, ..."
+        string mnemonic = currentLine.substr(0, position); // the mnemonic
+        string operands = currentLine.substr(position + 1, currentLine.length()); // everything after the mnemonic
   
         
         // encode the instruction

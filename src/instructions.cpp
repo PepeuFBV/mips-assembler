@@ -57,172 +57,172 @@ unordered_map<string, LabelInstructionFn> createBranchJumpMap(void) {
 	return labelFunc;
 }
 
-string sll(string line) {
+string sll(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
-	vector<string> fields = RRI(line, true);
+	vector<string> fields = RRI(currentLine, true);
 	string result = opcode + decimalToBinary(0,5) + fields[1] + fields[0] + fields[2] + decimalToBinary(0,6);
 	return result;
 }
 
-string srl(string line) {
+string srl(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
-	vector<string> fields = RRI(line, true);
+	vector<string> fields = RRI(currentLine, true);
 	string result = opcode + decimalToBinary(0, 5) + fields[1] + fields[0] + fields[2] + decimalToBinary(2, 6);
 	return result;
 }
 
-string jr(string line) {
+string jr(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(8, 6);
 	string shamt = decimalToBinary(0, 5);
 	string rt = decimalToBinary(0, 5);
 	string rd = decimalToBinary(0, 5);
-	vector<string> fields = R(line);
+	vector<string> fields = R(currentLine);
 	string result = opcode + fields[0] + rt + rd + shamt + function;
 	return result;
 }
 
-string mfhi(string line) {
+string mfhi(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(16, 6);
 	string shamt = decimalToBinary(0, 5);
 	string rs = decimalToBinary(0, 5);
 	string rt = decimalToBinary(0, 5);
-	vector<string> fields = R(line);
+	vector<string> fields = R(currentLine);
 	string result = opcode + rs + rt + fields[0] + shamt + function;
 	return result;
 }
 
-string mflo(string line) {
+string mflo(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(18, 6);
 	string shamt = decimalToBinary(0, 5);
 	string rs = decimalToBinary(0, 5);
 	string rt = decimalToBinary(0, 5);
-	vector<string> fields = R(line);
+	vector<string> fields = R(currentLine);
 	string result = opcode + rs + rt + fields[0] + shamt + function;
 	return result;
 }
 
-string mult(string line) {
+string mult(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(24, 6);
 	string shamt = decimalToBinary(0, 5);
 	string rd = decimalToBinary(0, 5);
-	vector<string> fields = RR(line);
+	vector<string> fields = RR(currentLine);
 	string result = opcode + fields[0] + fields[1] + rd + shamt + function;
 	return result;
 }
 
-string multu(string line) {
+string multu(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(25, 6);
 	string shamt = decimalToBinary(0, 5);
 	string rd = decimalToBinary(0, 5);
-	vector<string> fields = RR(line);
+	vector<string> fields = RR(currentLine);
 	string result = opcode + fields[0] + fields[1] + rd + shamt + function;
 	return result;
 }
 
-string divF(string line) {
+string divF(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(26, 6);
 	string shamt = decimalToBinary(0, 5);
 	string rd = decimalToBinary(0, 5);
-	vector<string> fields = RR(line);
+	vector<string> fields = RR(currentLine);
 	string result = opcode + fields[0] + fields[1] + rd + shamt + function;
 	return result;
 }
 
-string divu(string line) {
+string divu(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(27, 6);
 	string shamt = decimalToBinary(0, 5);
 	string rd = decimalToBinary(0, 5);
-	vector<string> fields = RR(line);
+	vector<string> fields = RR(currentLine);
 	string result = opcode + fields[0] + fields[1] + rd + shamt + function;
 	return result;
 }
 
-string add(string line) {
+string add(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(32, 6);
 	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(line);
+	vector<string> fields = RRR(currentLine);
 	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
 	return result;
 }
 
-string addu(string line) {
+string addu(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(33, 6);
 	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(line);
+	vector<string> fields = RRR(currentLine);
 	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
 
 	return result;
 }
 
-string sub(string line) {
+string sub(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(34, 6);
 	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(line);
+	vector<string> fields = RRR(currentLine);
 	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
 
 	return result;
 }
 
-string subu(string line) {
+string subu(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(35, 6);
 	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(line);
+	vector<string> fields = RRR(currentLine);
 	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
 	return result;
 }
 
-string andF(string line) { // `and` is a reserved word
+string andF(string currentLine) { // `and` is a reserved word
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(36, 6);
 	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(line);
+	vector<string> fields = RRR(currentLine);
 	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
 	return result;
 }
 
-string orF(string line) { // `or` is a reserved word
+string orF(string currentLine) { // `or` is a reserved word
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(37, 6);
 	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(line);
+	vector<string> fields = RRR(currentLine);
 	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
 	return result;
 }
 
-string slt(string line) {
+string slt(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(42, 6);
 	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(line);
+	vector<string> fields = RRR(currentLine);
 	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
 	return result;
 }
 
-string sltu(string line) {
+string sltu(string currentLine) {
 	string opcode = decimalToBinary(0, 6);
 	string function = decimalToBinary(43, 6);
 	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(line);
+	vector<string> fields = RRR(currentLine);
 	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
 	return result;
 }
 
-string mul(string line) {
+string mul(string currentLine) {
 	string opcode = decimalToBinary(28, 6);
 	string function = decimalToBinary(2, 6);
 	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(line);
+	vector<string> fields = RRR(currentLine);
 	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
 	return result;
 }
