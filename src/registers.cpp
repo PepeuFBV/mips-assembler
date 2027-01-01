@@ -28,12 +28,18 @@ vector<string> splitOperands(const string& line, size_t expected) {
 	return operands;
 }
 
+int labelIndex(const string& label, const unordered_map<string, int>& labels) {
+	auto match = labels.find(label);
+	if (match == labels.end()) throw invalid_argument("undefined label '" + label + "'");
+	return match->second;
+}
+
 vector<string> RRL(string line, unordered_map<string, int> labels, int lineNumber) {
 	vector<string> operands = splitOperands(line, 3);
 	string r1 = registerToBinary(operands[0], 5);
 	string r2 = registerToBinary(operands[1], 5);
 
-	int offset = (labels[operands[2]] - 1) - (lineNumber + 1); // relative to PC + 4
+	int offset = (labelIndex(operands[2], labels) - 1) - (lineNumber + 1); // relative to PC + 4
 	checkRange(offset, -32768, 32767);
 
 	vector<string> fields = { r1, r2, decimalToBinary(offset, 16) };
@@ -103,7 +109,7 @@ vector<string> RMI(string line) { // used by lw and sw
 
 vector<string> L(string line, unordered_map<string, int> labels, int) {
 	string target = splitOperands(line, 1)[0];
-	string address = decimalToBinary(labels[target] - 1, 26);
+	string address = decimalToBinary(labelIndex(target, labels) - 1, 26);
 	address[5] = '1'; // set the bit for the 0x00400000 base address
 
 	vector<string> fields = { address };

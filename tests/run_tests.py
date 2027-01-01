@@ -113,6 +113,8 @@ LINE_ERRORS = [
     ("unclosed_base", "lw $t0, 4($t1\n", "invalid memory operand '4($t1'", 1),
     ("text_after_base", "lw $t0, 4($t1)x\n", "invalid memory operand '4($t1)x'", 1),
     ("no_base", "sw $t0, 4\n", "invalid memory operand '4'", 1),
+    ("undefined_jump_label", "j nowhere\n", "undefined label 'nowhere'", 1),
+    ("undefined_branch_label", "jr $ra\nbeq $t0, $t1, nowhere\n", "undefined label 'nowhere'", 2),
 ]
 
 INVALID_REGISTER = [
