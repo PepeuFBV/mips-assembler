@@ -20,6 +20,10 @@ The test step runs `tests/run_tests.py` against the built binary. It assembles t
 
 Visual Studio can open this folder directly as a CMake project. A program started from Visual Studio runs in its build output folder, so copy the `.asm` file there or run the program from a terminal.
 
+## CI security
+
+The CI workflow runs with a read-only token, and its actions are pinned to full commit IDs. Dependabot proposes updates to them weekly, no sooner than 7 days after a release. `main` changes only through pull requests that pass both CI jobs, and changes under `.github/` by anyone but the repository admin need the code owner's review.
+
 ## Usage
 
 The program reads a `.asm` source file and writes `<name>.bin` and `<name>.hex` in the same folder as the source. It takes the file name from the command line or asks for it at a prompt.
