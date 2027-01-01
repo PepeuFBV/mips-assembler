@@ -1,36 +1,42 @@
 #include <iostream>
+#include <climits>
+#include <cstdint>
 #include <cstdlib>
 #include <string>
 #include <map>
+#include <stdexcept>
 #include "converter.h"
 
 using namespace std;
 
 string decimalToBinary(int number, int bitWidth) {
-	string binary;
-	
-	if (number >= 0) {
-		while (number > 0) {
-				binary = to_string(number % 2) + binary; 
-				number /= 2;
-		}
-		while (binary.length() < bitWidth) {
-			binary = "0" + binary;
-		}
+	uint32_t bits = static_cast<uint32_t>(number);
+	string binary(bitWidth, '0');
+
+	for (int i = 0; i < bitWidth; i++) {
+		if ((bits >> i) & 1u) binary[bitWidth - 1 - i] = '1';
 	}
-	else {
-		number = number * -1;
-		while (number > 0) {
-			if (number % 2 == 0) binary = "1" + binary;
-			else binary = "0" + binary;
-			number /= 2;
-		}
-		while (binary.length() < bitWidth) {
-			binary = "1" + binary;
-		}
-	}
-	
+
 	return binary;
+}
+
+void checkRange(long long value, int min, int max) {
+	if (value < min || value > max) {
+		cerr << "Error: value out of range (" << min << " to " << max << ")!\n";
+		exit(1);
+	}
+}
+
+int parseInRange(const string& text, int min, int max) {
+	long long value;
+	try {
+		value = stoll(text);
+	}
+	catch (const out_of_range&) {
+		value = LLONG_MAX;
+	}
+	checkRange(value, min, max);
+	return static_cast<int>(value);
 }
 
 string registerToBinary(string reg, int bitWidth) {

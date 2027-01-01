@@ -15,7 +15,7 @@ vector<string> RRL(string line, unordered_map<string, int> labels, int lineNumbe
 	size_t endIndex = line.find(',');
 	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalToBinary(stoi(r1), 5);
+		r1 = decimalToBinary(parseInRange(r1, 0, 31), 5);
 	}
 	else {
 		r1 = registerToBinary(r1, 5);
@@ -27,7 +27,7 @@ vector<string> RRL(string line, unordered_map<string, int> labels, int lineNumbe
 	endIndex = line.find(',');
 	r2 = line.substr(startIndex + 1, endIndex - 2);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalToBinary(stoi(r2), 5);
+		r2 = decimalToBinary(parseInRange(r2, 0, 31), 5);
 	}
 	else {
 		r2 = registerToBinary(r2, 5);
@@ -37,7 +37,9 @@ vector<string> RRL(string line, unordered_map<string, int> labels, int lineNumbe
 
 	startIndex = line.find(' ');
 	label = line.substr(startIndex + 1, line.length());
-	string labelAddress = decimalToBinary((labels[label] - 1) - lineNumber, 16);
+	int offset = (labels[label] - 1) - (lineNumber + 1); // relative to PC + 4
+	checkRange(offset, -32768, 32767);
+	string labelAddress = decimalToBinary(offset, 16);
 
 	vector<string> fields = { r1, r2, labelAddress };
 	return fields;
@@ -50,7 +52,7 @@ vector<string> RRR(string line) {
 	size_t endIndex = line.find(',');
 	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalToBinary(stoi(r1), 5);
+		r1 = decimalToBinary(parseInRange(r1, 0, 31), 5);
 	}
 	else {
 		r1 = registerToBinary(r1, 5);
@@ -62,7 +64,7 @@ vector<string> RRR(string line) {
 	endIndex = line.find(',');
 	r2 = line.substr(startIndex + 1, endIndex - 2);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalToBinary(stoi(r2), 5);
+		r2 = decimalToBinary(parseInRange(r2, 0, 31), 5);
 	}
 	else {
 		r2 = registerToBinary(r2, 5);
@@ -74,7 +76,7 @@ vector<string> RRR(string line) {
 	endIndex = line.find(',');
 	r3 = line.substr(startIndex + 1, endIndex - 2);
 	if (r3[0] >= '0' && r3[0] <= '9') {
-		r3 = decimalToBinary(stoi(r3), 5);
+		r3 = decimalToBinary(parseInRange(r3, 0, 31), 5);
 	}
 	else {
 		r3 = registerToBinary(r3, 5);
@@ -91,7 +93,7 @@ vector<string> RRI(string line, bool isRfamily) {
 	size_t endIndex = line.find(',');
 	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalToBinary(stoi(r1), 5);
+		r1 = decimalToBinary(parseInRange(r1, 0, 31), 5);
 	}
 	else {
 		r1 = registerToBinary(r1, 5);
@@ -103,7 +105,7 @@ vector<string> RRI(string line, bool isRfamily) {
 	endIndex = line.find(',');
 	r2 = line.substr(startIndex + 1, endIndex - 2);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalToBinary(stoi(r2), 5);
+		r2 = decimalToBinary(parseInRange(r2, 0, 31), 5);
 	}
 	else {
 		r2 = registerToBinary(r2, 5);
@@ -114,8 +116,8 @@ vector<string> RRI(string line, bool isRfamily) {
 	startIndex = line.find(' ');
 	immediate = line.substr(startIndex + 1, line.length());
 
-	if (isRfamily) immediate = decimalToBinary(stoi(immediate), 5);
-	else immediate = decimalToBinary(stoi(immediate), 16);
+	if (isRfamily) immediate = decimalToBinary(parseInRange(immediate, 0, 31), 5);
+	else immediate = decimalToBinary(parseInRange(immediate, -32768, 65535), 16);
 
 	vector<string> fields = { r1, r2, immediate };
 	return fields;
@@ -128,7 +130,7 @@ vector<string> R(string line) {
 	size_t endIndex = line.find(',');
 	r = line.substr(startIndex + 1, endIndex - 1);
 	if (r[0] >= '0' && r[0] <= '9') {
-		r = decimalToBinary(stoi(r), 5);
+		r = decimalToBinary(parseInRange(r, 0, 31), 5);
 	}
 	else {
 		r = registerToBinary(r, 5);
@@ -145,7 +147,7 @@ vector<string> RR(string line) {
 	size_t endIndex = line.find(',');
 	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalToBinary(stoi(r1), 5);
+		r1 = decimalToBinary(parseInRange(r1, 0, 31), 5);
 	}
 	else {
 		r1 = registerToBinary(r1, 5);
@@ -157,7 +159,7 @@ vector<string> RR(string line) {
 	endIndex = line.find(',');
 	r2 = line.substr(startIndex + 1, endIndex - 2);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalToBinary(stoi(r2), 5);
+		r2 = decimalToBinary(parseInRange(r2, 0, 31), 5);
 	}
 	else {
 		r2 = registerToBinary(r2, 5);
@@ -174,7 +176,7 @@ vector<string> RI(string line) {
 	size_t endIndex = line.find(',');
 	r = line.substr(startIndex + 1, endIndex - 1);
 	if (r[0] >= '0' && r[0] <= '9') {
-		r = decimalToBinary(stoi(r), 5);
+		r = decimalToBinary(parseInRange(r, 0, 31), 5);
 	}
 	else {
 		r = registerToBinary(r, 5);
@@ -184,7 +186,7 @@ vector<string> RI(string line) {
 
 	startIndex = line.find(' ');
 	immediate = line.substr(startIndex + 1, line.length());
-	immediate = decimalToBinary(stoi(immediate), 16);
+	immediate = decimalToBinary(parseInRange(immediate, -32768, 65535), 16);
 
 	vector<string> fields = { r, immediate };
 	return fields;
@@ -202,7 +204,7 @@ vector<string> RMI(string line) { // used by lw and sw
 	size_t endIndex = line.find(',');
 	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalToBinary(stoi(r1), 5);
+		r1 = decimalToBinary(parseInRange(r1, 0, 31), 5);
 	}
 	else {
 		r1 = registerToBinary(r1, 5);
@@ -215,14 +217,14 @@ vector<string> RMI(string line) { // used by lw and sw
 	endIndex = line.find('(');
 	offset = line.substr(0, endIndex);
 
-	offset = decimalToBinary(stoi(offset), 16);
+	offset = decimalToBinary(parseInRange(offset, -32768, 65535), 16);
 
 	size_t registerStart = line.find('(') + 1;
 	size_t registerEnd = line.find(')');
 	r2 = line.substr(registerStart, registerEnd - registerStart);
 	r2 = r2.erase(0, 1);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalToBinary(stoi(r2), 5);
+		r2 = decimalToBinary(parseInRange(r2, 0, 31), 5);
 	}
 	else {
 		r2 = registerToBinary(r2, 5);
