@@ -10,6 +10,7 @@ Browse.VC.db*
 
 # Build outputs
 build/
+out/
 *.obj
 *.pdb
 *.ilk
