@@ -1,4 +1,5 @@
 #include <array>
+#include <cctype>
 #include <cstdint>
 #include <iostream>
 #include <fstream>
@@ -22,12 +23,28 @@ bool isValidLabel(string_view label) {
     return !label.empty() && !isNumericTarget(label) && label.find_first_of(WHITESPACE) == string_view::npos && label.find(',') == string_view::npos;
 }
 
-int main() {
+int main(int argc, char* argv[]) {
 
-    cout << "Enter the project name: ";
+    if (argc > 2) {
+        cerr << "Usage: mips-assembler [file[.asm]]\n";
+        return 1;
+    }
+
     string projectName;
-    cin >> projectName;
-    ifstream file(projectName + ".asm");
+    if (argc == 2) projectName = argv[1];
+    else {
+        cout << "Enter the project name: ";
+        getline(cin >> ws, projectName);
+        projectName = string(trim(projectName));
+    }
+
+    string extension = projectName.substr(projectName.size() < 4 ? projectName.size() : projectName.size() - 4);
+    for (char& letter : extension) letter = static_cast<char>(tolower(static_cast<unsigned char>(letter)));
+    string sourcePath = projectName; // opened as typed when it already ends in .asm
+    if (extension == ".asm") projectName.resize(projectName.size() - 4);
+    else sourcePath += ".asm";
+
+    ifstream file(sourcePath);
     if (!file.is_open()) {
         cerr << "Error: could not open file\n";
         return 1;
