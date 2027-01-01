@@ -22,7 +22,7 @@ Visual Studio can open this folder directly as a CMake project. A program starte
 
 ## CI security
 
-The CI workflow runs with a read-only token, and its actions are pinned to full commit IDs. Dependabot proposes updates to them weekly, no sooner than 7 days after a release. `main` changes only through pull requests that pass both CI jobs, and changes under `.github/` by anyone but the repository admin need the code owner's review.
+The CI workflow runs with a read-only token, and its actions are pinned to full commit IDs. Dependabot checks every weekday for updates to them and proposes a release once it is a day old. `main` changes only through pull requests that pass CI, and changes by anyone but the repository admin need the code owner's review.
 
 ## Usage
 
