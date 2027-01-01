@@ -105,6 +105,7 @@ INVALID_REGISTER = [
     ("dollar_missing_first", "add t0, $s1, $s2\n"),
     ("dollar_missing_base", "lw $t0, 4(t1)\n"),
     ("base_register_high", "lw $t0, 4($40)\n"),
+    ("register_after_valid_line", "add $t0, $s1, $s2\njr $xx\n"),
     ("third_operand", "add $t0, $t1, $s9\n"),
     ("second_of_two", "mult $t0, $s9\n"),
     ("immediate_source", "addi $t0, $s9, 1\n"),
@@ -139,6 +140,10 @@ def run_error_case(binary, name, source, message):
         work = pathlib.Path(tmp)
         (work / f"{name}.asm").write_text(source)
         result = subprocess.run([binary], input=f"{name}\n", cwd=work, capture_output=True, text=True, timeout=60)
+        outputs = [suffix for suffix in ("bin", "hex") if (work / f"{name}.{suffix}").exists()]
+    if outputs:
+        print(f"FAIL {name}: wrote {outputs} despite the error")
+        return False
     if result.returncode != 1 or not result.stderr.startswith(message):
         print(f"FAIL {name}: expected exit code 1 and {message!r}, got {result.returncode}\n{result.stderr}")
         return False

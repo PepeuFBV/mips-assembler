@@ -57,6 +57,8 @@ v2.0 raw
 
 If `<name>.asm` does not exist, the program prints `Error: could not open file` and exits with status 1.
 
+The output files are written only after every line has assembled. After an error or a crash, the program creates no files and leaves any from an earlier run unchanged.
+
 ## Loading the .hex file into Logisim
 
 The `.hex` file uses the `v2.0 raw` format that Logisim reads for memory contents. Each instruction is one 32-bit word, so set the ROM or RAM component's data bit width to 32 and load the `.hex` file as its contents.
@@ -74,7 +76,7 @@ The source is in `src/`:
 The assembler works in two passes over the file:
 
 1. **Pass 1** records every label, the text before a `:` on a line, with its line number.
-2. **Pass 2** reads the file again. For each line it removes the label, tabs and leading spaces, splits the mnemonic from its operands, builds the instruction word, and writes it to the `.bin` file and the `.hex` file.
+2. **Pass 2** reads the file again. For each line it removes the label, tabs and leading spaces, splits the mnemonic from its operands, and builds the instruction word. The `.bin` and `.hex` files are written after the last line.
 
 Both passes count every line, so each line must hold one instruction (optionally after a label).
 
@@ -167,7 +169,7 @@ All 32 registers can be written by number (`$0` to `$31`) or by name.
 
 These are current behaviours, confirmed by running the program. None is fixed yet.
 
-- **Blank lines crash the program**, including a blank last line. It ends with a segmentation fault (status 139 on Linux) and leaves empty `.bin` and `.hex` files.
+- **Blank lines crash the program**, including a blank last line. It ends with a segmentation fault (status 139 on Linux).
 - **`#` comments are not supported.** A line that starts with `#` crashes the program. A comment after a register operand, as in `jr $ra # return`, prints `Error: invalid register '$ra # return'` and exits with status 1. A comment after an immediate or offset is ignored, but after a label it is read as part of the name, so `j L1 # x` is encoded with the wrong target and no error.
 - **Tabs after the mnemonic.** A tab directly after the mnemonic, as in `add<tab>$t0, $s1, $s2` or `jr<tab>$ra`, crashes the program. Other tabs are removed, so `add $t0,<tab>$s1,<tab>$s2` assembles like `add $t0, $s1, $s2`.
 - **A label on a line of its own crashes the program**, as in `L1:` followed by an instruction on the next line.
@@ -175,5 +177,5 @@ These are current behaviours, confirmed by running the program. None is fixed ye
 - **The number of operands is not checked.** A missing operand is not reported: `add $t0, $t1` exits with status 0 and is encoded as `add $t0, $t1, $t1` (`01294020`), and `mult $t0` as `mult $t0, $t0` (`01080018`). An extra operand is ignored, so `jr $ra, $s9` is encoded as `jr $ra` (`03e00008`).
 - **Numeric targets and undefined labels are not reported.** Branch and jump targets are always looked up as label names, so `beq $t0, $t1, 3`, `j 1000` and a misspelled label are all encoded with a wrong target and no error.
 - **Hex immediates are read as 0.** `addi $t0, $t1, 0xFF` is encoded as `21280000` (immediate 0), with no error.
-- **An unknown mnemonic crashes the program**, as in `foo $t0, $t1`, and leaves empty output files.
+- **An unknown mnemonic crashes the program**, as in `foo $t0, $t1`.
 - **Assembler directives crash the program**, as in `.text`.

@@ -1,6 +1,7 @@
 #include <iostream>
 #include <unordered_map>
 #include <fstream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include "commands.h"
@@ -37,8 +38,7 @@ int main() {
 
     file.close(); // first pass done: labels collected
 
-    ofstream bin(projectName + ".bin");
-    ofstream hex(projectName + ".hex");
+    ostringstream bin, hex; // written to disk only if every line assembles
     hex << "v2.0 raw" << '\n';
 
 
@@ -88,10 +88,11 @@ int main() {
         lineNumber++;
     }
 
+    ofstream(projectName + ".bin") << bin.str();
+    ofstream(projectName + ".hex") << hex.str();
+
     cout << "Files " << projectName << ".bin and " << projectName << ".hex created successfully!\n";
     file.close();
-    bin.close();
-    hex.close();
 
     return 0;
 }
