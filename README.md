@@ -14,7 +14,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, and branches forward, backward and to the same line. The script also checks that out-of-range values exit with status 1. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
+The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, branches forward, backward and to the same line, and every register name and number, `$sp` included. The script also checks that out-of-range values and invalid registers exit with status 1 and print their error message. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
 
 Visual Studio can open this folder directly as a CMake project. A program started from Visual Studio runs in its build output folder, so copy the `.asm` file there or run the program from a terminal.
 
@@ -69,7 +69,7 @@ The source is in `src/`:
 - `commands.cpp` picks the function for each mnemonic. `beq`, `bne`, `j` and `jal` also receive the label table.
 - `instructions.cpp` has one function per instruction that builds its 32-bit word from the fields.
 - `registers.cpp` splits the operand text and converts each register and immediate to binary.
-- `converter.cpp` converts decimal numbers and register names to binary, and binary to hex.
+- `converter.cpp` converts decimal numbers and registers (`$name` or `$number`) to binary, and binary to hex.
 
 The assembler works in two passes over the file:
 
@@ -81,15 +81,15 @@ Both passes count every line, so each line must hold one instruction (optionally
 ## Supported syntax
 
 - A label is a name followed by `:` at the start of a line, before its instruction: `L1: add $t0, $s1, $s2`. A label on a line of its own is not supported (see [known limitations](#known-limitations)).
-- Separate operands with commas and put a space after each comma.
+- Separate operands with commas.
 - Registers are written `$name` or `$number` (`$0` to `$31`). See the [registers](#registers) table.
 - Immediates are decimal numbers, and negative values are written with a minus sign: `addi $t0, $t1, -1`. `lw` and `sw` take an offset and a base register: `lw $t0, 4($t1)`.
 - Values must be in range. A value outside its range prints `Error: value out of range (MIN to MAX)!` and exits with status 1:
-  - Register numbers, such as `$31`: 0 to 31.
   - Shift amounts in `sll` and `srl`: 0 to 31.
   - Immediates of `addi`, `addiu`, `slti` and `sltiu`, and the offsets of `lw` and `sw`: -32768 to 32767.
   - Immediates of `andi`, `ori` and `lui`: 0 to 65535.
   - Branch offsets for `beq` and `bne`, in instructions: -32768 to 32767.
+- A register that is neither `$0` to `$31` nor a register name prints `Error: invalid register '...'` and exits with status 1. For example, `$32`, `$s9` and `t1` without the `$` are all invalid.
 - `beq`, `bne`, `j` and `jal` take a label name as their target.
 - The program starts at address `0x00400000`. Instruction `n`, counting from 0, is at `0x00400000 + 4n`.
 - Comments and assembler directives such as `.text` are not supported.
@@ -159,7 +159,7 @@ All 32 registers can be written by number (`$0` to `$31`) or by name.
 | 24-25 | `$t8`-`$t9` |
 | 26-27 | `$k0`-`$k1` |
 | 28 | `$gp` |
-| 29 | `$sp` is not recognised yet, write `$29` |
+| 29 | `$sp` |
 | 30 | `$fp` or `$s8` |
 | 31 | `$ra` |
 
@@ -168,14 +168,12 @@ All 32 registers can be written by number (`$0` to `$31`) or by name.
 These are current behaviours, confirmed by running the program. None is fixed yet.
 
 - **Blank lines crash the program**, including a blank last line. It ends with a segmentation fault (status 139 on Linux) and leaves empty `.bin` and `.hex` files.
-- **`#` comments are not supported.** A line that starts with `#` crashes the program. A comment after the operands is read as part of the last operand. For example, `jr $ra # return` prints `Error: unknown register!`, and `j L1 # x` is encoded with the wrong target and no error.
-- **Tabs.** A tab between the mnemonic and its operands crashes the program. Tabs are removed rather than treated as spaces, so `add $t0,<tab>$s1, $s2` is read like a missing space after the comma.
+- **`#` comments are not supported.** A line that starts with `#` crashes the program. A comment after a register operand, as in `jr $ra # return`, prints `Error: invalid register '$ra # return'` and exits with status 1. A comment after an immediate or offset is ignored, but after a label it is read as part of the name, so `j L1 # x` is encoded with the wrong target and no error.
+- **Tabs after the mnemonic.** A tab directly after the mnemonic, as in `add<tab>$t0, $s1, $s2` or `jr<tab>$ra`, crashes the program. Other tabs are removed, so `add $t0,<tab>$s1,<tab>$s2` assembles like `add $t0, $s1, $s2`.
 - **A label on a line of its own crashes the program**, as in `L1:` followed by an instruction on the next line.
 - **Labels must start at column 0.** With leading spaces, as in `  L1: add $t0, $s1, $s2`, a jump to `L1` is encoded with the wrong target and no error.
-- **Put a space after each comma.** `add $t0,$s1,$s2` is encoded wrongly instead of as `02324020`, with no error. The wrong word differs between builds.
-- **`$sp` is not recognised.** `addi $sp, $sp, 4` produces an unpredictable word, which differs between builds, with no error. Write `$29` instead: `addi $29, $29, 4` gives `23bd0004`.
+- **The number of operands is not checked.** A missing operand is not reported: `add $t0, $t1` exits with status 0 and is encoded as `add $t0, $t1, $t1` (`01294020`), and `mult $t0` as `mult $t0, $t0` (`01080018`). An extra operand is ignored, so `jr $ra, $s9` is encoded as `jr $ra` (`03e00008`).
 - **Numeric targets and undefined labels are not reported.** Branch and jump targets are always looked up as label names, so `beq $t0, $t1, 3`, `j 1000` and a misspelled label are all encoded with a wrong target and no error.
 - **Hex immediates are read as 0.** `addi $t0, $t1, 0xFF` is encoded as `21280000` (immediate 0), with no error.
-- **An unknown register** such as `$foo` prints `Error: unknown register!` and exits with status 0. It leaves empty `.bin` and `.hex` files. Some invalid names, such as `$s9` or `$v5`, are not reported and produce an unpredictable word.
 - **An unknown mnemonic crashes the program**, as in `foo $t0, $t1`, and leaves empty output files.
 - **Assembler directives crash the program**, as in `.text`.
