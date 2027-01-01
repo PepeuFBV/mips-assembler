@@ -5,170 +5,170 @@
 
 using namespace std;
 
-string decimalParaBin(int numero, int tam) {
-	string binario;
+string decimalToBinary(int number, int bitWidth) {
+	string binary;
 	
-	if (numero >= 0) {
-		while (numero > 0) {
-				binario = to_string(numero % 2) + binario; 
-				numero /= 2;
+	if (number >= 0) {
+		while (number > 0) {
+				binary = to_string(number % 2) + binary; 
+				number /= 2;
 		}
-		while (binario.length() < tam) {
-			binario = "0" + binario;
+		while (binary.length() < bitWidth) {
+			binary = "0" + binary;
 		}
-	}
-	else { //número negativo
-		numero = numero * -1;
-		while (numero > 0) {
-			if (numero % 2 == 0) binario = "1" + binario;
-			else binario = "0" + binario;
-			numero /= 2;
-		}
-		while (binario.length() < tam) {
-			binario = "1" + binario;
-		}
-	}
-	
-	return binario;
-}
-
-string registradorParaBin(string registrador, int tam) {
-	int equivalente;
-	if (registrador.compare("zero") == 0) {
-		equivalente = 0;
-	}
-	else if (registrador.compare("at") == 0) {
-		equivalente = 1;
-	}
-	else if (registrador[0] == 'v') {
-		if (registrador[1] == '0') {
-			equivalente = 2;
-		}
-		else if (registrador[1] == '1') {
-			equivalente = 3;
-		}
-	}
-	else if (registrador[0] == 'a') {
-		if (registrador[1] == '0') {
-			equivalente = 4;
-		}
-		else if (registrador[1] == '1') {
-			equivalente = 5;
-		}
-		else if (registrador[1] == '2') {
-			equivalente = 6;
-		}
-		else if (registrador[1] == '3') {
-			equivalente = 7;
-		}
-	}
-	else if (registrador[0] == 't') {
-		if (registrador[1] == '0') {
-			equivalente = 8;
-		}
-		else if (registrador[1] == '1') {
-			equivalente = 9;
-		}
-		else if (registrador[1] == '2') {
-			equivalente = 10;
-		}
-		else if (registrador[1] == '3') {
-			equivalente = 11;
-		}
-		else if (registrador[1] == '4') {
-			equivalente = 12;
-		}
-		else if (registrador[1] == '5') {
-			equivalente = 13;
-		}
-		else if (registrador[1] == '6') {
-			equivalente = 14;
-		}
-		else if (registrador[1] == '7') {
-			equivalente = 15;
-		}
-		else if (registrador[1] == '8') {
-			equivalente = 24;
-		}
-		else if (registrador[1] == '9') {
-			equivalente = 25;
-		}
-	}
-	else if (registrador[0] == 's') {
-		if (registrador[1] == '0') {
-			equivalente = 16;
-		}
-		else if (registrador[1] == '1') {
-			equivalente = 17;
-		}
-		else if (registrador[1] == '2') {
-			equivalente = 18;
-		}
-		else if (registrador[1] == '3') {
-			equivalente = 19;
-		}
-		else if (registrador[1] == '4') {
-			equivalente = 20;
-		}
-		else if (registrador[1] == '5') {
-			equivalente = 21;
-		}
-		else if (registrador[1] == '6') {
-			equivalente = 22;
-		}
-		else if (registrador[1] == '7') {
-			equivalente = 23;
-		}
-		else if (registrador[1] == '8') {
-			equivalente = 30;
-		}
-	}
-	else if (registrador[0] == 'k') {
-		if (registrador[1] == '0') {
-			equivalente = 26;
-		}
-		else if (registrador[1] == '1') {
-			equivalente = 27;
-		}
-	}
-	else if (registrador.compare("gp") == 0) {
-		equivalente = 28;
-	}
-	else if (registrador.compare("sp") == 0) {
-		equivalente = 29;
-	}
-	else if (registrador.compare("fp") == 0) {
-		equivalente = 30;
-	}
-	else if (registrador.compare("ra") == 0) {
-		equivalente = 31;
 	}
 	else {
-		cerr << "Registrador não existe!";
-		exit(0);
+		number = number * -1;
+		while (number > 0) {
+			if (number % 2 == 0) binary = "1" + binary;
+			else binary = "0" + binary;
+			number /= 2;
+		}
+		while (binary.length() < bitWidth) {
+			binary = "1" + binary;
+		}
 	}
-	return decimalParaBin(equivalente,tam);
+	
+	return binary;
 }
 
-string binarioParaHexadecimal(string binario) { //tam = 32 caracteres //salvar da esquerda para direita
-	string hexadecimal, bin;
+string registerToBinary(string reg, int bitWidth) {
+	int regNumber;
+	if (reg.compare("zero") == 0) {
+		regNumber = 0;
+	}
+	else if (reg.compare("at") == 0) {
+		regNumber = 1;
+	}
+	else if (reg[0] == 'v') {
+		if (reg[1] == '0') {
+			regNumber = 2;
+		}
+		else if (reg[1] == '1') {
+			regNumber = 3;
+		}
+	}
+	else if (reg[0] == 'a') {
+		if (reg[1] == '0') {
+			regNumber = 4;
+		}
+		else if (reg[1] == '1') {
+			regNumber = 5;
+		}
+		else if (reg[1] == '2') {
+			regNumber = 6;
+		}
+		else if (reg[1] == '3') {
+			regNumber = 7;
+		}
+	}
+	else if (reg[0] == 't') {
+		if (reg[1] == '0') {
+			regNumber = 8;
+		}
+		else if (reg[1] == '1') {
+			regNumber = 9;
+		}
+		else if (reg[1] == '2') {
+			regNumber = 10;
+		}
+		else if (reg[1] == '3') {
+			regNumber = 11;
+		}
+		else if (reg[1] == '4') {
+			regNumber = 12;
+		}
+		else if (reg[1] == '5') {
+			regNumber = 13;
+		}
+		else if (reg[1] == '6') {
+			regNumber = 14;
+		}
+		else if (reg[1] == '7') {
+			regNumber = 15;
+		}
+		else if (reg[1] == '8') {
+			regNumber = 24;
+		}
+		else if (reg[1] == '9') {
+			regNumber = 25;
+		}
+	}
+	else if (reg[0] == 's') {
+		if (reg[1] == '0') {
+			regNumber = 16;
+		}
+		else if (reg[1] == '1') {
+			regNumber = 17;
+		}
+		else if (reg[1] == '2') {
+			regNumber = 18;
+		}
+		else if (reg[1] == '3') {
+			regNumber = 19;
+		}
+		else if (reg[1] == '4') {
+			regNumber = 20;
+		}
+		else if (reg[1] == '5') {
+			regNumber = 21;
+		}
+		else if (reg[1] == '6') {
+			regNumber = 22;
+		}
+		else if (reg[1] == '7') {
+			regNumber = 23;
+		}
+		else if (reg[1] == '8') {
+			regNumber = 30;
+		}
+	}
+	else if (reg[0] == 'k') {
+		if (reg[1] == '0') {
+			regNumber = 26;
+		}
+		else if (reg[1] == '1') {
+			regNumber = 27;
+		}
+	}
+	else if (reg.compare("gp") == 0) {
+		regNumber = 28;
+	}
+	else if (reg.compare("sp") == 0) {
+		regNumber = 29;
+	}
+	else if (reg.compare("fp") == 0) {
+		regNumber = 30;
+	}
+	else if (reg.compare("ra") == 0) {
+		regNumber = 31;
+	}
+	else {
+		cerr << "Error: unknown register!\n";
+		exit(0);
+	}
+	return decimalToBinary(regNumber,bitWidth);
+}
 
-	for (int k = 0; k < 31; k += 4) { //separa o binario em grupos de 4 caracteres (de 0-31)
-		bin = binario.substr(k, 4);
+string binaryToHex(string binary) {
+	string hexadecimal, nibble;
 
-		map<string, char> hexMap = { //as traduções possiveis
+	for (int k = 0; k < 31; k += 4) {
+		nibble = binary.substr(k, 4);
+
+		map<string, char> hexMap = {
 		{"0000", '0'}, {"0001", '1'}, {"0010", '2'}, {"0011", '3'},
 		{"0100", '4'}, {"0101", '5'}, {"0110", '6'}, {"0111", '7'},
 		{"1000", '8'}, {"1001", '9'}, {"1010", 'a'}, {"1011", 'b'},
 		{"1100", 'c'}, {"1101", 'd'}, {"1110", 'e'}, {"1111", 'f'}
 		};
 
-		char hex = hexMap[bin];
+		char digit = hexMap[nibble];
 
-		hexadecimal += hex;
+		hexadecimal += digit;
 	}
 
-	while (hexadecimal.length() < 8) { //se o hexadecimal não tiver 8 caracteres, adiciona 0's no inicio
+	while (hexadecimal.length() < 8) {
 		hexadecimal.insert(0, "0");
 	}
 

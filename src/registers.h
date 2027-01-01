@@ -5,12 +5,12 @@
 
 using namespace std;
 
-vector<string> RRL(string linha, unordered_map<string, int> labels, int nLinha);
-vector<string> RRR(string linha);
-vector<string> RRI(string linha, bool isRfamily);
-vector<string> RI(string linha);
-vector<string> R(string linha);
-vector<string> RR(string linha);
-vector<string> I(string linha);
-vector<string> RMI(string linha);
-vector<string> L(string linha, unordered_map<string, int> labels, int nLinha);
+vector<string> RRL(string line, unordered_map<string, int> labels, int lineNumber);
+vector<string> RRR(string line);
+vector<string> RRI(string line, bool isRfamily);
+vector<string> RI(string line);
+vector<string> R(string line);
+vector<string> RR(string line);
+vector<string> I(string line);
+vector<string> RMI(string line);
+vector<string> L(string line, unordered_map<string, int> labels, int lineNumber);

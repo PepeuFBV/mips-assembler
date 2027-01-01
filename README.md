@@ -1,7 +1,7 @@
 # Assembler
-Project for the development of an assembler in the C++ language, the assembler reads labels, commands and registers. The .asm file will be translated to a binary file and a hexadecimal file for use in a logisim project.
+An assembler for MIPS, written in C++. It reads a `.asm` file with labels, instructions and registers, and translates it into a binary file and a hexadecimal file for use in a Logisim project.
 
-Obs. Not all commands are accepted
+Only the instructions listed in [docs/SPEC.md](docs/SPEC.md) are supported.
 
 ---
 ### Group:

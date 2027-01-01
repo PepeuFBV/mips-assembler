@@ -3,42 +3,42 @@
 
 using namespace std;
 
-typedef string(*ptrFunc)(string);
-typedef string(*ptrFuncComLabel)(string, unordered_map<string, int>, int);
+typedef string(*InstructionFn)(string);
+typedef string(*LabelInstructionFn)(string, unordered_map<string, int>, int);
 
-unordered_map<string, ptrFunc> declarandoMaps(void);
-unordered_map<string, ptrFuncComLabel> declarandoMaps2(void);
+unordered_map<string, InstructionFn> createInstructionMap(void);
+unordered_map<string, LabelInstructionFn> createBranchJumpMap(void);
 
-string sll(string linhaAtual);
-string srl(string linhaAtual);
-string jr(string linhaAtual);
-string mfhi(string linhaAtual);
-string mflo(string linhaAtual);
-string mult(string linhaAtual);
-string multu(string linhaAtual);
-string divF(string linhaAtual);
-string divu(string linhaAtual);
-string add(string linhaAtual);
-string addu(string linhaAtual);
-string sub(string linhaAtual);
-string subu(string linhaAtual);
-string andF(string linhaAtual);
-string orF(string linhaAtual);
-string slt(string linhaAtual);
-string sltu(string linhaAtual);
-string mul(string linhaAtual);
+string sll(string currentLine);
+string srl(string currentLine);
+string jr(string currentLine);
+string mfhi(string currentLine);
+string mflo(string currentLine);
+string mult(string currentLine);
+string multu(string currentLine);
+string divF(string currentLine);
+string divu(string currentLine);
+string add(string currentLine);
+string addu(string currentLine);
+string sub(string currentLine);
+string subu(string currentLine);
+string andF(string currentLine);
+string orF(string currentLine);
+string slt(string currentLine);
+string sltu(string currentLine);
+string mul(string currentLine);
 
-string beq(string linhaAtual, unordered_map<string, int> labels, int nLinha);
-string bne(string linhaAtual, unordered_map<string, int> labels, int nLinha);
-string addi(string linhaAtual);
-string addiu(string linhaAtual);
-string slti(string linhaAtual);
-string sltiu(string linhaAtual);
-string andi(string linhaAtual);
-string ori(string linhaAtual);
-string lui(string linhaAtual);
-string lw(string linhaAtual);
-string sw(string linhaAtual);
+string beq(string currentLine, unordered_map<string, int> labels, int lineNumber);
+string bne(string currentLine, unordered_map<string, int> labels, int lineNumber);
+string addi(string currentLine);
+string addiu(string currentLine);
+string slti(string currentLine);
+string sltiu(string currentLine);
+string andi(string currentLine);
+string ori(string currentLine);
+string lui(string currentLine);
+string lw(string currentLine);
+string sw(string currentLine);
 
-string j(string linhaAtual, unordered_map<string, int> labels, int nLinha);
-string jal(string linhaAtual, unordered_map<string, int> labels, int nLinha);
+string j(string currentLine, unordered_map<string, int> labels, int lineNumber);
+string jal(string currentLine, unordered_map<string, int> labels, int lineNumber);

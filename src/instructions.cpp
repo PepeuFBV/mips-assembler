@@ -8,9 +8,9 @@
 
 using namespace std;
 
-unordered_map<string, ptrFunc> declarandoMaps(void) {
+unordered_map<string, InstructionFn> createInstructionMap(void) {
 
-	unordered_map<string, ptrFunc> func;
+	unordered_map<string, InstructionFn> func;
 	
 	func["sll"] = sll;
 	func["srl"] = srl;
@@ -19,14 +19,14 @@ unordered_map<string, ptrFunc> declarandoMaps(void) {
 	func["mflo"] = mflo;
 	func["mult"] = mult;
 	func["multu"] = multu;
-	func["div"] = divF; //plvr reservada
+	func["div"] = divF; // F suffix: `div` clashes with std::div, `and` and `or` are reserved words
 	func["divu"] = divu;
 	func["add"] = add;
 	func["addu"] = addu;
 	func["sub"] = sub;
 	func["subu"] = subu;
-	func["and"] = andF; //plvr reservada
-	func["or"] = orF; //plvr reservada
+	func["and"] = andF;
+	func["or"] = orF;
 	func["slt"] = slt;
 	func["sltu"] = sltu;
 	func["mul"] = mul;
@@ -44,276 +44,276 @@ unordered_map<string, ptrFunc> declarandoMaps(void) {
 	return func;
 }
 
-unordered_map<string, ptrFuncComLabel> declarandoMaps2(void) {
+unordered_map<string, LabelInstructionFn> createBranchJumpMap(void) {
 
-	unordered_map<string, ptrFuncComLabel> funcComLabel;
+	unordered_map<string, LabelInstructionFn> labelFunc;
 	
-	funcComLabel["beq"] = beq;
-	funcComLabel["bne"] = bne;
+	labelFunc["beq"] = beq;
+	labelFunc["bne"] = bne;
 
-	funcComLabel["j"] = j;
-	funcComLabel["jal"] = jal;
+	labelFunc["j"] = j;
+	labelFunc["jal"] = jal;
 
-	return funcComLabel;
+	return labelFunc;
 }
 
-string sll(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	vector<string> dados = RRI(linhaAtual, true);
-	string resultado = opcode + decimalParaBin(0,5) + dados[1] + dados[0] + dados[2] + decimalParaBin(0,6);
-	return resultado;
+string sll(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	vector<string> fields = RRI(currentLine, true);
+	string result = opcode + decimalToBinary(0,5) + fields[1] + fields[0] + fields[2] + decimalToBinary(0,6);
+	return result;
 }
 
-string srl(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	vector<string> dados = RRI(linhaAtual, true);
-	string resultado = opcode + decimalParaBin(0, 5) + dados[1] + dados[0] + dados[2] + decimalParaBin(2, 6);
-	return resultado;
+string srl(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	vector<string> fields = RRI(currentLine, true);
+	string result = opcode + decimalToBinary(0, 5) + fields[1] + fields[0] + fields[2] + decimalToBinary(2, 6);
+	return result;
 }
 
-string jr(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(8, 6);
-	string shamt = decimalParaBin(0, 5);
-	string rt = decimalParaBin(0, 5);
-	string rd = decimalParaBin(0, 5);
-	vector<string> dados = R(linhaAtual);
-	string resultado = opcode + dados[0] + rt + rd + shamt + function;
-	return resultado;
+string jr(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(8, 6);
+	string shamt = decimalToBinary(0, 5);
+	string rt = decimalToBinary(0, 5);
+	string rd = decimalToBinary(0, 5);
+	vector<string> fields = R(currentLine);
+	string result = opcode + fields[0] + rt + rd + shamt + function;
+	return result;
 }
 
-string mfhi(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(16, 6);
-	string shamt = decimalParaBin(0, 5);
-	string rs = decimalParaBin(0, 5);
-	string rt = decimalParaBin(0, 5);
-	vector<string> dados = R(linhaAtual);
-	string resultado = opcode + rs + rt + dados[0] + shamt + function;
-	return resultado;
+string mfhi(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(16, 6);
+	string shamt = decimalToBinary(0, 5);
+	string rs = decimalToBinary(0, 5);
+	string rt = decimalToBinary(0, 5);
+	vector<string> fields = R(currentLine);
+	string result = opcode + rs + rt + fields[0] + shamt + function;
+	return result;
 }
 
-string mflo(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(18, 6);
-	string shamt = decimalParaBin(0, 5);
-	string rs = decimalParaBin(0, 5);
-	string rt = decimalParaBin(0, 5);
-	vector<string> dados = R(linhaAtual);
-	string resultado = opcode + rs + rt + dados[0] + shamt + function;
-	return resultado;
+string mflo(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(18, 6);
+	string shamt = decimalToBinary(0, 5);
+	string rs = decimalToBinary(0, 5);
+	string rt = decimalToBinary(0, 5);
+	vector<string> fields = R(currentLine);
+	string result = opcode + rs + rt + fields[0] + shamt + function;
+	return result;
 }
 
-string mult(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(24, 6);
-	string shamt = decimalParaBin(0, 5);
-	string rd = decimalParaBin(0, 5);
-	vector<string> dados = RR(linhaAtual);
-	string resultado = opcode + dados[0] + dados[1] + rd + shamt + function;
-	return resultado;
+string mult(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(24, 6);
+	string shamt = decimalToBinary(0, 5);
+	string rd = decimalToBinary(0, 5);
+	vector<string> fields = RR(currentLine);
+	string result = opcode + fields[0] + fields[1] + rd + shamt + function;
+	return result;
 }
 
-string multu(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(25, 6);
-	string shamt = decimalParaBin(0, 5);
-	string rd = decimalParaBin(0, 5);
-	vector<string> dados = RR(linhaAtual);
-	string resultado = opcode + dados[0] + dados[1] + rd + shamt + function;
-	return resultado;
+string multu(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(25, 6);
+	string shamt = decimalToBinary(0, 5);
+	string rd = decimalToBinary(0, 5);
+	vector<string> fields = RR(currentLine);
+	string result = opcode + fields[0] + fields[1] + rd + shamt + function;
+	return result;
 }
 
-string divF(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(26, 6);
-	string shamt = decimalParaBin(0, 5);
-	string rd = decimalParaBin(0, 5);
-	vector<string> dados = RR(linhaAtual);
-	string resultado = opcode + dados[0] + dados[1] + rd + shamt + function;
-	return resultado;
+string divF(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(26, 6);
+	string shamt = decimalToBinary(0, 5);
+	string rd = decimalToBinary(0, 5);
+	vector<string> fields = RR(currentLine);
+	string result = opcode + fields[0] + fields[1] + rd + shamt + function;
+	return result;
 }
 
-string divu(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(27, 6);
-	string shamt = decimalParaBin(0, 5);
-	string rd = decimalParaBin(0, 5);
-	vector<string> dados = RR(linhaAtual);
-	string resultado = opcode + dados[0] + dados[1] + rd + shamt + function;
-	return resultado;
+string divu(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(27, 6);
+	string shamt = decimalToBinary(0, 5);
+	string rd = decimalToBinary(0, 5);
+	vector<string> fields = RR(currentLine);
+	string result = opcode + fields[0] + fields[1] + rd + shamt + function;
+	return result;
 }
 
-string add(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(32, 6);
-	string shamt = decimalParaBin(0, 5);
-	vector<string> dados = RRR(linhaAtual);
-	string resultado = opcode + dados[1] + dados[2] + dados[0] + shamt + function;
-	return resultado;
+string add(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(32, 6);
+	string shamt = decimalToBinary(0, 5);
+	vector<string> fields = RRR(currentLine);
+	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
+	return result;
 }
 
-string addu(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(33, 6);
-	string shamt = decimalParaBin(0, 5);
-	vector<string> dados = RRR(linhaAtual);
-	string resultado = opcode + dados[1] + dados[2] + dados[0] + shamt + function;
+string addu(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(33, 6);
+	string shamt = decimalToBinary(0, 5);
+	vector<string> fields = RRR(currentLine);
+	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
 
-	return resultado;
+	return result;
 }
 
-string sub(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(34, 6);
-	string shamt = decimalParaBin(0, 5);
-	vector<string> dados = RRR(linhaAtual);
-	string resultado = opcode + dados[1] + dados[2] + dados[0] + shamt + function;
+string sub(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(34, 6);
+	string shamt = decimalToBinary(0, 5);
+	vector<string> fields = RRR(currentLine);
+	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
 
-	return resultado;
+	return result;
 }
 
-string subu(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(35, 6);
-	string shamt = decimalParaBin(0, 5);
-	vector<string> dados = RRR(linhaAtual);
-	string resultado = opcode + dados[1] + dados[2] + dados[0] + shamt + function;
-	return resultado;
+string subu(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(35, 6);
+	string shamt = decimalToBinary(0, 5);
+	vector<string> fields = RRR(currentLine);
+	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
+	return result;
 }
 
-string andF(string linhaAtual) { // não tenho certeza se é "andf" no seu
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(36, 6);
-	string shamt = decimalParaBin(0, 5);
-	vector<string> dados = RRR(linhaAtual);
-	string resultado = opcode + dados[1] + dados[2] + dados[0] + shamt + function;
-	return resultado;
+string andF(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(36, 6);
+	string shamt = decimalToBinary(0, 5);
+	vector<string> fields = RRR(currentLine);
+	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
+	return result;
 }
 
-string orF(string linhaAtual) { // não tenho certeza se é "orf" no seu
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(37, 6);
-	string shamt = decimalParaBin(0, 5);
-	vector<string> dados = RRR(linhaAtual);
-	string resultado = opcode + dados[1] + dados[2] + dados[0] + shamt + function;
-	return resultado;
+string orF(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(37, 6);
+	string shamt = decimalToBinary(0, 5);
+	vector<string> fields = RRR(currentLine);
+	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
+	return result;
 }
 
-string slt(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(42, 6);
-	string shamt = decimalParaBin(0, 5);
-	vector<string> dados = RRR(linhaAtual);
-	string resultado = opcode + dados[1] + dados[2] + dados[0] + shamt + function;
-	return resultado;
+string slt(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(42, 6);
+	string shamt = decimalToBinary(0, 5);
+	vector<string> fields = RRR(currentLine);
+	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
+	return result;
 }
 
-string sltu(string linhaAtual) {
-	string opcode = decimalParaBin(0, 6);
-	string function = decimalParaBin(43, 6);
-	string shamt = decimalParaBin(0, 5);
-	vector<string> dados = RRR(linhaAtual);
-	string resultado = opcode + dados[1] + dados[2] + dados[0] + shamt + function;
-	return resultado;
+string sltu(string currentLine) {
+	string opcode = decimalToBinary(0, 6);
+	string function = decimalToBinary(43, 6);
+	string shamt = decimalToBinary(0, 5);
+	vector<string> fields = RRR(currentLine);
+	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
+	return result;
 }
 
-string mul(string linhaAtual) {
-	string opcode = decimalParaBin(28, 6);
-	string function = decimalParaBin(2, 6);
-	string shamt = decimalParaBin(0, 5);
-	vector<string> dados = RRR(linhaAtual);
-	string resultado = opcode + dados[1] + dados[2] + dados[0] + shamt + function;
-	return resultado;
+string mul(string currentLine) {
+	string opcode = decimalToBinary(28, 6);
+	string function = decimalToBinary(2, 6);
+	string shamt = decimalToBinary(0, 5);
+	vector<string> fields = RRR(currentLine);
+	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
+	return result;
 }
 
-string beq(string linha, unordered_map<string, int> labels, int nLinha) {
-	string opcode = decimalParaBin(4, 6);
-	vector<string> dados = RRL(linha, labels, nLinha);
-	string resultado = opcode + dados[0] + dados[1] + dados[2];
-	return resultado;
+string beq(string line, unordered_map<string, int> labels, int lineNumber) {
+	string opcode = decimalToBinary(4, 6);
+	vector<string> fields = RRL(line, labels, lineNumber);
+	string result = opcode + fields[0] + fields[1] + fields[2];
+	return result;
 }
 
-string bne(string linha, unordered_map<string, int> labels, int nLinha) {
-	string opcode = decimalParaBin(5, 6);
-	vector<string> dados = RRL(linha, labels, nLinha);
-	string resultado = opcode + dados[0] + dados[1] + dados[2];
-	return resultado;
+string bne(string line, unordered_map<string, int> labels, int lineNumber) {
+	string opcode = decimalToBinary(5, 6);
+	vector<string> fields = RRL(line, labels, lineNumber);
+	string result = opcode + fields[0] + fields[1] + fields[2];
+	return result;
 }
 
-string addi(string linha) {
-	string opcode = decimalParaBin(8, 6);
-	vector<string> dados = RRI(linha, false);
-	string resultado = opcode + dados[1] + dados[0] + dados[2];
-	return resultado;
+string addi(string line) {
+	string opcode = decimalToBinary(8, 6);
+	vector<string> fields = RRI(line, false);
+	string result = opcode + fields[1] + fields[0] + fields[2];
+	return result;
 }
 
-string addiu(string linha) {
-	string opcode = decimalParaBin(9, 6);
-	vector<string> dados = RRI(linha, false);
-	string resultado = opcode + dados[1] + dados[0] + dados[2];
-	return resultado;
+string addiu(string line) {
+	string opcode = decimalToBinary(9, 6);
+	vector<string> fields = RRI(line, false);
+	string result = opcode + fields[1] + fields[0] + fields[2];
+	return result;
 }
 
-string slti(string linha) {
-	string opcode = decimalParaBin(10, 6);
-	vector<string> dados = RRI(linha, false);
-	string resultado = opcode + dados[1] + dados[0] + dados[2];
-	return resultado;
+string slti(string line) {
+	string opcode = decimalToBinary(10, 6);
+	vector<string> fields = RRI(line, false);
+	string result = opcode + fields[1] + fields[0] + fields[2];
+	return result;
 }
 
-string sltiu(string linha) {
-	string opcode = decimalParaBin(11, 6);
-	vector<string> dados = RRI(linha, false);
-	string resultado = opcode + dados[1] + dados[0] + dados[2];
-	return resultado;
+string sltiu(string line) {
+	string opcode = decimalToBinary(11, 6);
+	vector<string> fields = RRI(line, false);
+	string result = opcode + fields[1] + fields[0] + fields[2];
+	return result;
 }
 
-string andi(string linha) {
-	string opcode = decimalParaBin(12, 6);
-	vector<string> dados = RRI(linha, false);
-	string resultado = opcode + dados[1] + dados[0] + dados[2];
-	return resultado;
+string andi(string line) {
+	string opcode = decimalToBinary(12, 6);
+	vector<string> fields = RRI(line, false);
+	string result = opcode + fields[1] + fields[0] + fields[2];
+	return result;
 }
 
-string ori(string linha) {
-	string opcode = decimalParaBin(13, 6);
-	vector<string> dados = RRI(linha, false);
-	string resultado = opcode + dados[1] + dados[0] + dados[2];
-	return resultado;
+string ori(string line) {
+	string opcode = decimalToBinary(13, 6);
+	vector<string> fields = RRI(line, false);
+	string result = opcode + fields[1] + fields[0] + fields[2];
+	return result;
 }
 
-string lui(string linha) {
-	string opcode = decimalParaBin(15, 6);
-	vector<string> dados = RI(linha);
-	string resultado = opcode + decimalParaBin(0, 5) + dados[0] + dados[1];
-	return resultado;
+string lui(string line) {
+	string opcode = decimalToBinary(15, 6);
+	vector<string> fields = RI(line);
+	string result = opcode + decimalToBinary(0, 5) + fields[0] + fields[1];
+	return result;
 }
 
-string lw(string linha) {
-	string opcode = decimalParaBin(35, 6);
-	vector<string> dados = RMI(linha);
-	string resultado = opcode + dados[1] + dados[0] + dados[2];
-	return resultado;
+string lw(string line) {
+	string opcode = decimalToBinary(35, 6);
+	vector<string> fields = RMI(line);
+	string result = opcode + fields[1] + fields[0] + fields[2];
+	return result;
 }
 
-string sw(string linha) {
-	string opcode = decimalParaBin(43, 6);
-	vector<string> dados = RMI(linha);
-	string resultado = opcode + dados[1] + dados[0] + dados[2];
-	return resultado;
+string sw(string line) {
+	string opcode = decimalToBinary(43, 6);
+	vector<string> fields = RMI(line);
+	string result = opcode + fields[1] + fields[0] + fields[2];
+	return result;
 }
 
-string j(string linha, unordered_map<string, int> labels, int nLinha) {
-	string opcode = decimalParaBin(2, 6);
-	vector<string> dados = L(linha, labels, nLinha);
-	string resultado = opcode + dados[0];
-	return resultado;
+string j(string line, unordered_map<string, int> labels, int lineNumber) {
+	string opcode = decimalToBinary(2, 6);
+	vector<string> fields = L(line, labels, lineNumber);
+	string result = opcode + fields[0];
+	return result;
 }
 
-string jal(string linha, unordered_map<string, int> labels, int nLinha) {
-	string opcode = decimalParaBin(3, 6);
-	vector<string> dados = L(linha, labels, nLinha);
-	string resultado = opcode + dados[0];
-	return resultado;
+string jal(string line, unordered_map<string, int> labels, int lineNumber) {
+	string opcode = decimalToBinary(3, 6);
+	vector<string> fields = L(line, labels, lineNumber);
+	string result = opcode + fields[0];
+	return result;
 }

@@ -7,240 +7,238 @@
 
 using namespace std;
 
-vector<string> RRL(string linha, unordered_map<string, int> labels, int nLinha) {
+vector<string> RRL(string line, unordered_map<string, int> labels, int lineNumber) {
 	string r1, r2, label;
 
-	size_t indiceInicio = linha.find('$'); //encontra indice de '$'
-	size_t indiceFim = linha.find(','); //encontra indice de ','
-	r1 = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$');
+	size_t endIndex = line.find(',');
+	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalParaBin(stoi(r1), 5); //passa o registrador em formato decimal para o binário
+		r1 = decimalToBinary(stoi(r1), 5);
 	}
 	else {
-		r1 = registradorParaBin(r1, 5); //passa o registrador em formato string para o binário
+		r1 = registerToBinary(r1, 5);
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); //apaga o que já foi usado
+	line = line.substr(endIndex + 1, line.length());
 
-	indiceInicio = linha.find('$'); //encontra indice de '$'
-	indiceFim = linha.find(','); //encontra indice de ','
-	r2 = linha.substr(indiceInicio + 1, indiceFim - 2);
+	startIndex = line.find('$');
+	endIndex = line.find(',');
+	r2 = line.substr(startIndex + 1, endIndex - 2);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalParaBin(stoi(r2), 5); //passa o registrador em formato decimal para o binário
+		r2 = decimalToBinary(stoi(r2), 5);
 	}
 	else {
-		r2 = registradorParaBin(r2, 5); //passa o registrador em formato string para o binário
+		r2 = registerToBinary(r2, 5);
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); //apaga o que já foi usado
+	line = line.substr(endIndex + 1, line.length());
 
-	indiceInicio = linha.find(' '); //encontra indice de ' '
-	label = linha.substr(indiceInicio + 1, linha.length());
-	string enderecoLabel = decimalParaBin((labels[label] - 1) - nLinha, 16); //converte o endereço da label para binário 16 bits
+	startIndex = line.find(' ');
+	label = line.substr(startIndex + 1, line.length());
+	string labelAddress = decimalToBinary((labels[label] - 1) - lineNumber, 16);
 
-	vector<string> registradores = { r1, r2, enderecoLabel }; //retorna em um vector os binários dos registradores e da label
-	return registradores;
+	vector<string> fields = { r1, r2, labelAddress };
+	return fields;
 }
 
-vector<string> RRR(string linha) { //checar
+vector<string> RRR(string line) {
 	string r1, r2, r3;
 
-	size_t indiceInicio = linha.find('$'); //encontra indice de '$'
-	size_t indiceFim = linha.find(','); //encontra indice de ','
-	r1 = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$');
+	size_t endIndex = line.find(',');
+	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalParaBin(stoi(r1), 5); //passa o registrador em formato decimal para o binário
+		r1 = decimalToBinary(stoi(r1), 5);
 	}
 	else {
-		r1 = registradorParaBin(r1, 5); //passa o registrador em formato string para o binário
+		r1 = registerToBinary(r1, 5);
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); //apaga o que já foi usado
+	line = line.substr(endIndex + 1, line.length());
 
-	indiceInicio = linha.find('$'); //encontra indice de '$'
-	indiceFim = linha.find(','); //encontra indice de ','
-	r2 = linha.substr(indiceInicio + 1, indiceFim - 2);
+	startIndex = line.find('$');
+	endIndex = line.find(',');
+	r2 = line.substr(startIndex + 1, endIndex - 2);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalParaBin(stoi(r2), 5); //passa o registrador em formato decimal para o binário
+		r2 = decimalToBinary(stoi(r2), 5);
 	}
 	else {
-		r2 = registradorParaBin(r2, 5); //passa o registrador em formato string para o binário
+		r2 = registerToBinary(r2, 5);
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); //apaga o que já foi usado
+	line = line.substr(endIndex + 1, line.length());
 
-	indiceInicio = linha.find('$'); //encontra indice de '$'
-	indiceFim = linha.find(','); //encontra indice de ','
-	r3 = linha.substr(indiceInicio + 1, indiceFim - 2);
+	startIndex = line.find('$');
+	endIndex = line.find(',');
+	r3 = line.substr(startIndex + 1, endIndex - 2);
 	if (r3[0] >= '0' && r3[0] <= '9') {
-		r3 = decimalParaBin(stoi(r3), 5); //passa o registrador em formato decimal para o binário
+		r3 = decimalToBinary(stoi(r3), 5);
 	}
 	else {
-		r3 = registradorParaBin(r3, 5); //passa o registrador em formato string para o binário
+		r3 = registerToBinary(r3, 5);
 	}
 
-	vector<string> registradores = { r1, r2, r3 }; //retorna em um vector os binários dos registradores
-	return registradores;
+	vector<string> fields = { r1, r2, r3 };
+	return fields;
 }
 
-vector<string> RRI(string linha, bool isRfamily) {
-	string r1, r2, imediato;
+vector<string> RRI(string line, bool isRfamily) {
+	string r1, r2, immediate;
 
-	size_t indiceInicio = linha.find('$'); //encontra indice de '$'
-	size_t indiceFim = linha.find(','); //encontra indice de ','
-	r1 = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$');
+	size_t endIndex = line.find(',');
+	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalParaBin(stoi(r1), 5); //passa o registrador em formato decimal para o binário
+		r1 = decimalToBinary(stoi(r1), 5);
 	}
 	else {
-		r1 = registradorParaBin(r1, 5); //passa o registrador em formato string para o binário
+		r1 = registerToBinary(r1, 5);
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); //apaga o que já foi usado
+	line = line.substr(endIndex + 1, line.length());
 
-	indiceInicio = linha.find('$'); //encontra indice de '$'
-	indiceFim = linha.find(','); //encontra indice de ','
-	r2 = linha.substr(indiceInicio + 1, indiceFim - 2);
+	startIndex = line.find('$');
+	endIndex = line.find(',');
+	r2 = line.substr(startIndex + 1, endIndex - 2);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalParaBin(stoi(r2), 5); //passa o registrador em formato decimal para o binário
+		r2 = decimalToBinary(stoi(r2), 5);
 	}
 	else {
-		r2 = registradorParaBin(r2, 5); //passa o registrador em formato string para o binário
+		r2 = registerToBinary(r2, 5);
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); //apaga o que já foi usado
+	line = line.substr(endIndex + 1, line.length());
 
-	indiceInicio = linha.find(' '); //encontra indice de ' '
-	imediato = linha.substr(indiceInicio + 1, linha.length());
+	startIndex = line.find(' ');
+	immediate = line.substr(startIndex + 1, line.length());
 
-	if (isRfamily) imediato = decimalParaBin(stoi(imediato), 5); //passa o imediato em formato decimal para o binário
-	else imediato = decimalParaBin(stoi(imediato), 16); //passa o imediato em formato decimal para o binário
+	if (isRfamily) immediate = decimalToBinary(stoi(immediate), 5);
+	else immediate = decimalToBinary(stoi(immediate), 16);
 
-	vector<string> registradores = { r1, r2, imediato }; //retorna em um vector os binários dos registradores e do imediato
-	return registradores;
+	vector<string> fields = { r1, r2, immediate };
+	return fields;
 }
 
-vector<string> R(string linha) {
+vector<string> R(string line) {
 	string r;
 
-	size_t indiceInicio = linha.find('$'); //encontra indice de '$'
-	size_t indiceFim = linha.find(','); //encontra indice de ','
-	r = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$');
+	size_t endIndex = line.find(',');
+	r = line.substr(startIndex + 1, endIndex - 1);
 	if (r[0] >= '0' && r[0] <= '9') {
-		r = decimalParaBin(stoi(r), 5); //passa o registrador em formato decimal para o binário
+		r = decimalToBinary(stoi(r), 5);
 	}
 	else {
-		r = registradorParaBin(r, 5); //passa o registrador em formato string para o binário
+		r = registerToBinary(r, 5);
 	}
 
-	vector<string> registradores = { r }; //retorna em um vector o binário do registrador
-	return registradores;
+	vector<string> fields = { r };
+	return fields;
 }
 
-vector<string> RR(string linha) {
+vector<string> RR(string line) {
 	string r1, r2;
 
-	size_t indiceInicio = linha.find('$'); //encontra indice de '$'
-	size_t indiceFim = linha.find(','); //encontra indice de ','
-	r1 = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$');
+	size_t endIndex = line.find(',');
+	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalParaBin(stoi(r1), 5); //passa o registrador em formato decimal para o binário
+		r1 = decimalToBinary(stoi(r1), 5);
 	}
 	else {
-		r1 = registradorParaBin(r1, 5); //passa o registrador em formato string para o binário
+		r1 = registerToBinary(r1, 5);
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); //apaga o que já foi usado
+	line = line.substr(endIndex + 1, line.length());
 
-	indiceInicio = linha.find('$'); //encontra indice de '$'
-	indiceFim = linha.find(','); //encontra indice de ','
-	r2 = linha.substr(indiceInicio + 1, indiceFim - 2);
+	startIndex = line.find('$');
+	endIndex = line.find(',');
+	r2 = line.substr(startIndex + 1, endIndex - 2);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalParaBin(stoi(r2), 5); //passa o registrador em formato decimal para o binário
+		r2 = decimalToBinary(stoi(r2), 5);
 	}
 	else {
-		r2 = registradorParaBin(r2, 5); //passa o registrador em formato string para o binário
+		r2 = registerToBinary(r2, 5);
 	}
 
-	vector<string> registradores = { r1, r2 }; //retorna em um vector os binários dos registradores
-	return registradores;
+	vector<string> fields = { r1, r2 };
+	return fields;
 }
 
-vector<string> RI(string linha) {
-	string r, imediato;
+vector<string> RI(string line) {
+	string r, immediate;
 
-	size_t indiceInicio = linha.find('$'); //encontra indice de '$'
-	size_t indiceFim = linha.find(','); //encontra indice de ','
-	r = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$');
+	size_t endIndex = line.find(',');
+	r = line.substr(startIndex + 1, endIndex - 1);
 	if (r[0] >= '0' && r[0] <= '9') {
-		r = decimalParaBin(stoi(r), 5); //passa o registrador em formato decimal para o binário
+		r = decimalToBinary(stoi(r), 5);
 	}
 	else {
-		r = registradorParaBin(r, 5); //passa o registrador em formato string para o binário
+		r = registerToBinary(r, 5);
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); //apaga o que já foi usado
+	line = line.substr(endIndex + 1, line.length());
 
-	indiceInicio = linha.find(' '); //encontra indice de ' '
-	imediato = linha.substr(indiceInicio + 1, linha.length());
-	imediato = decimalParaBin(stoi(imediato), 16); //passa o imediato em formato decimal para o binário
+	startIndex = line.find(' ');
+	immediate = line.substr(startIndex + 1, line.length());
+	immediate = decimalToBinary(stoi(immediate), 16);
 
-	vector<string> registradores = { r, imediato }; //retorna em um vector os binários dos registradores e do imediato
-	return registradores;
+	vector<string> fields = { r, immediate };
+	return fields;
 }
 
-vector<string> I(string linha) {
-	vector<string> registradores = { decimalParaBin(stoi(linha), 26) }; //retorna em um vector o binário do imediato
-	return registradores;
+vector<string> I(string line) {
+	vector<string> fields = { decimalToBinary(stoi(line), 26) };
+	return fields;
 }
 
-vector<string> RMI(string linha) { //servirá para lw e sw
-	string r1, r2, multiplier;
+vector<string> RMI(string line) { // used by lw and sw
+	string r1, r2, offset;
 
-	size_t indiceInicio = linha.find('$'); //encontra indice de '$'
-	size_t indiceFim = linha.find(','); //encontra indice de ','
-	r1 = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$');
+	size_t endIndex = line.find(',');
+	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalParaBin(stoi(r1), 5); //passa o registrador em formato decimal para o binário
+		r1 = decimalToBinary(stoi(r1), 5);
 	}
 	else {
-		r1 = registradorParaBin(r1, 5); //passa o registrador em formato string para o binário
+		r1 = registerToBinary(r1, 5);
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); //apaga o que já foi usado
+	line = line.substr(endIndex + 1, line.length());
 
-	//Apagar todos os espaços da string
-	linha.erase(remove(linha.begin(), linha.end(), ' '), linha.end());
+	line.erase(remove(line.begin(), line.end(), ' '), line.end());
 	
-	indiceFim = linha.find('(');
-	multiplier = linha.substr(0, indiceFim);
+	endIndex = line.find('(');
+	offset = line.substr(0, endIndex);
 
-	multiplier = decimalParaBin(stoi(multiplier), 16); //passa o multiplier em formato decimal para o binário
+	offset = decimalToBinary(stoi(offset), 16);
 
-	size_t inicioMultiplier = linha.find('(') + 1; //encontra indice de '('
-	size_t fimMultiplier = linha.find(')'); //encontra indice de ')'
-	r2 = linha.substr(inicioMultiplier, fimMultiplier - inicioMultiplier); //pega o registrador nos parenteses
-	r2 = r2.erase(0, 1); //apaga o '$'
+	size_t registerStart = line.find('(') + 1;
+	size_t registerEnd = line.find(')');
+	r2 = line.substr(registerStart, registerEnd - registerStart);
+	r2 = r2.erase(0, 1);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalParaBin(stoi(r2), 5); //passa o registrador em formato decimal para o binário
+		r2 = decimalToBinary(stoi(r2), 5);
 	}
 	else {
-		r2 = registradorParaBin(r2, 5); //passa o registrador em formato string para o binário
+		r2 = registerToBinary(r2, 5);
 	}
 
-	vector<string> registradores = { r1, r2, multiplier }; //retorna em um vector os binários dos registradores e do imediato
-	return registradores;
+	vector<string> fields = { r1, r2, offset };
+	return fields;
 }
 
-vector<string> L(string linha, unordered_map<string, int> labels, int nLinha) {
+vector<string> L(string line, unordered_map<string, int> labels, int lineNumber) {
 	string label;
 	
-	label = linha.substr(0, linha.length()); //pega a label
+	label = line.substr(0, line.length());
 
-	//precisamos de pegar em binário ambos e fazer um OR (com strings n funciona)
-	string enderecoLabel = decimalParaBin(labels[label] - 1, 26); //converte o endereço da label para binário 16 bits
-	enderecoLabel[5] = '1'; //coloca o bit do começo do programa como 4 milhões
+	string labelAddress = decimalToBinary(labels[label] - 1, 26);
+	labelAddress[5] = '1'; // set the bit for the 0x00400000 base address
 
-	vector<string> registradores = { enderecoLabel }; //retorna em um vector os binários dos registradores e da label
-	return registradores;
+	vector<string> fields = { labelAddress };
+	return fields;
 }
