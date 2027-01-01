@@ -14,7 +14,9 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, branches forward, backward and to the same line, every register name and number, `$sp` included, comments, blank lines, tabs, CRLF line endings, memory operands, numeric branch and jump targets, and an empty file. The error cases check that invalid input exits with status 1, prints its error message with the line number and writes no output files. Further cases check that a source that cannot be read and an output that cannot be written are reported. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
+CI also passes `-DCMAKE_COMPILE_WARNING_AS_ERROR=ON`, so it fails on compiler warnings, which the commands above do not.
+
+The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, branches forward, backward and to the same line, every register name and number, `$sp` included, comments, blank lines, tabs, CRLF line endings, memory operands, numeric branch and jump targets, and a source with no instructions. The error cases check that invalid input exits with status 1, prints its error message with the line number and writes no output files. Further cases check that a source that cannot be read and an output that cannot be written are reported. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
 
 Visual Studio can open this folder directly as a CMake project. A program started from Visual Studio runs in its build output folder, so copy the `.asm` file there or run the program from a terminal.
 
@@ -68,10 +70,9 @@ The `.hex` file uses the `v2.0 raw` format that Logisim reads for memory content
 The source is in `src/`:
 
 - `main.cpp` asks for the project name, checks label names, runs both passes, and writes the `.bin` and `.hex` files.
-- `commands.cpp` has `assembleInstruction`, which finds the mnemonic in the two tables from `instructions.cpp`, or reports `unknown instruction`.
-- `instructions.cpp` has the two tables that map each mnemonic to its function, and one function per instruction that builds its 32-bit word from the operand fields. `beq`, `bne`, `j` and `jal` also receive the label table and the instruction index.
-- `registers.cpp` splits the operands and checks their count, looks up labels, and builds the fields for each instruction format.
-- `converter.cpp` parses decimal numbers with range checks, converts registers (`$name` or `$number`) to binary, and converts binary to hex.
+- `instructions.cpp` has `assembleInstruction`, which finds the mnemonic in one table that gives each instruction's format, opcode and funct, or reports `unknown instruction`. It builds the 32-bit word from the operands by that format. Branches and jumps also use the label table and the instruction index.
+- `registers.cpp` parses register operands (`$name` or `$number`), splits the operands and checks their count, and looks up labels.
+- `converter.cpp` parses decimal numbers with range checks, trims whitespace, and converts a word to its binary and hex text.
 
 The assembler works in two passes and stops at the first error:
 
