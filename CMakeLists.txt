@@ -6,7 +6,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(mips-assembler
-  src/commands.cpp
   src/converter.cpp
   src/instructions.cpp
   src/main.cpp

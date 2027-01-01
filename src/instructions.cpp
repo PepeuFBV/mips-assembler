@@ -1,319 +1,158 @@
-#include <iostream>
+#include <stdexcept>
 #include <string>
-#include <unordered_map>
-#include <vector>
 #include "instructions.h"
-#include "registers.h"
 #include "converter.h"
 
 using namespace std;
 
-unordered_map<string, InstructionFn> createInstructionMap(void) {
+namespace {
 
-	unordered_map<string, InstructionFn> func;
-	
-	func["sll"] = sll;
-	func["srl"] = srl;
-	func["jr"] = jr;
-	func["mfhi"] = mfhi;
-	func["mflo"] = mflo;
-	func["mult"] = mult;
-	func["multu"] = multu;
-	func["div"] = divF; // F suffix: `div` clashes with std::div, `and` and `or` are reserved words
-	func["divu"] = divu;
-	func["add"] = add;
-	func["addu"] = addu;
-	func["sub"] = sub;
-	func["subu"] = subu;
-	func["and"] = andF;
-	func["or"] = orF;
-	func["slt"] = slt;
-	func["sltu"] = sltu;
-	func["mul"] = mul;
+// Operand syntax of each mnemonic, which also decides where each operand goes in the word
+enum class Format { Shift, Rs, Rd, RsRt, RdRsRt, Signed, Unsigned, Upper, Memory, Branch, Jump };
 
-	func["addi"] = addi;
-	func["addiu"] = addiu;
-	func["slti"] = slti;
-	func["sltiu"] = sltiu;
-	func["andi"] = andi;
-	func["ori"] = ori;
-	func["lui"] = lui;
-	func["lw"] = lw;
-	func["sw"] = sw;
+struct Descriptor {
+	string_view mnemonic;
+	Format format;
+	uint32_t opcode;
+	uint32_t funct;
+};
 
-	return func;
+static const Descriptor INSTRUCTIONS[] = {
+	{"sll", Format::Shift, 0, 0},
+	{"srl", Format::Shift, 0, 2},
+	{"jr", Format::Rs, 0, 8},
+	{"mfhi", Format::Rd, 0, 16},
+	{"mflo", Format::Rd, 0, 18},
+	{"mult", Format::RsRt, 0, 24},
+	{"multu", Format::RsRt, 0, 25},
+	{"div", Format::RsRt, 0, 26},
+	{"divu", Format::RsRt, 0, 27},
+	{"add", Format::RdRsRt, 0, 32},
+	{"addu", Format::RdRsRt, 0, 33},
+	{"sub", Format::RdRsRt, 0, 34},
+	{"subu", Format::RdRsRt, 0, 35},
+	{"and", Format::RdRsRt, 0, 36},
+	{"or", Format::RdRsRt, 0, 37},
+	{"slt", Format::RdRsRt, 0, 42},
+	{"sltu", Format::RdRsRt, 0, 43},
+	{"mul", Format::RdRsRt, 28, 2},
+
+	{"addi", Format::Signed, 8, 0},
+	{"addiu", Format::Signed, 9, 0},
+	{"slti", Format::Signed, 10, 0},
+	{"sltiu", Format::Signed, 11, 0},
+	{"andi", Format::Unsigned, 12, 0},
+	{"ori", Format::Unsigned, 13, 0},
+	{"lui", Format::Upper, 15, 0},
+	{"lw", Format::Memory, 35, 0},
+	{"sw", Format::Memory, 43, 0},
+
+	{"beq", Format::Branch, 4, 0},
+	{"bne", Format::Branch, 5, 0},
+
+	{"j", Format::Jump, 2, 0},
+	{"jal", Format::Jump, 3, 0}
+};
+
+uint32_t encodeR(uint32_t opcode, uint32_t rs, uint32_t rt, uint32_t rd, uint32_t shamt, uint32_t funct) {
+	return opcode << 26 | rs << 21 | rt << 16 | rd << 11 | shamt << 6 | funct;
 }
 
-unordered_map<string, LabelInstructionFn> createBranchJumpMap(void) {
-
-	unordered_map<string, LabelInstructionFn> labelFunc;
-	
-	labelFunc["beq"] = beq;
-	labelFunc["bne"] = bne;
-
-	labelFunc["j"] = j;
-	labelFunc["jal"] = jal;
-
-	return labelFunc;
+uint32_t encodeI(uint32_t opcode, uint32_t rs, uint32_t rt, int immediate) {
+	return opcode << 26 | rs << 21 | rt << 16 | (static_cast<uint32_t>(immediate) & 0xFFFFu);
 }
 
-string sll(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	vector<string> fields = RRI(currentLine, true);
-	string result = opcode + decimalToBinary(0,5) + fields[1] + fields[0] + fields[2] + decimalToBinary(0,6);
-	return result;
+uint32_t encodeJ(uint32_t opcode, uint32_t address) {
+	return opcode << 26 | (address & 0x03FFFFFFu);
 }
 
-string srl(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	vector<string> fields = RRI(currentLine, true);
-	string result = opcode + decimalToBinary(0, 5) + fields[1] + fields[0] + fields[2] + decimalToBinary(2, 6);
-	return result;
+// Operands are parsed one statement at a time, left to right, so the first invalid one is reported
+uint32_t encode(const Descriptor& instruction, string_view line, const LabelMap& labels, int instructionIndex) {
+	const uint32_t opcode = instruction.opcode;
+	const uint32_t funct = instruction.funct;
+
+	switch (instruction.format) {
+	case Format::Shift: {
+		Operands operands = splitOperands(line, 3);
+		uint32_t rd = parseRegister(operands[0]);
+		uint32_t rt = parseRegister(operands[1]);
+		uint32_t shamt = static_cast<uint32_t>(parseInRange(operands[2], 0, 31));
+		return encodeR(opcode, 0, rt, rd, shamt, funct);
+	}
+	case Format::Rs: {
+		uint32_t rs = parseRegister(splitOperands(line, 1)[0]);
+		return encodeR(opcode, rs, 0, 0, 0, funct);
+	}
+	case Format::Rd: {
+		uint32_t rd = parseRegister(splitOperands(line, 1)[0]);
+		return encodeR(opcode, 0, 0, rd, 0, funct);
+	}
+	case Format::RsRt: {
+		Operands operands = splitOperands(line, 2);
+		uint32_t rs = parseRegister(operands[0]);
+		uint32_t rt = parseRegister(operands[1]);
+		return encodeR(opcode, rs, rt, 0, 0, funct);
+	}
+	case Format::RdRsRt: {
+		Operands operands = splitOperands(line, 3);
+		uint32_t rd = parseRegister(operands[0]);
+		uint32_t rs = parseRegister(operands[1]);
+		uint32_t rt = parseRegister(operands[2]);
+		return encodeR(opcode, rs, rt, rd, 0, funct);
+	}
+	case Format::Signed:
+	case Format::Unsigned: {
+		Operands operands = splitOperands(line, 3);
+		uint32_t rt = parseRegister(operands[0]);
+		uint32_t rs = parseRegister(operands[1]);
+		bool isSigned = instruction.format == Format::Signed;
+		int immediate = parseInRange(operands[2], isSigned ? -32768 : 0, isSigned ? 32767 : 65535);
+		return encodeI(opcode, rs, rt, immediate);
+	}
+	case Format::Upper: {
+		Operands operands = splitOperands(line, 2);
+		uint32_t rt = parseRegister(operands[0]);
+		return encodeI(opcode, 0, rt, parseInRange(operands[1], 0, 65535));
+	}
+	case Format::Memory: { // rt, offset(rs)
+		Operands operands = splitOperands(line, 2);
+		uint32_t rt = parseRegister(operands[0]);
+
+		string_view memory = operands[1];
+		size_t open = memory.find('(');
+		if (open == string_view::npos || memory.back() != ')') throw invalid_argument("invalid memory operand '" + string(memory) + "'");
+
+		int offset = parseInRange(trim(memory.substr(0, open)), -32768, 32767);
+		uint32_t rs = parseRegister(memory.substr(open + 1, memory.size() - open - 2));
+		return encodeI(opcode, rs, rt, offset);
+	}
+	case Format::Branch: {
+		Operands operands = splitOperands(line, 3);
+		uint32_t rs = parseRegister(operands[0]);
+		uint32_t rt = parseRegister(operands[1]);
+
+		int offset = 0;
+		if (isNumericTarget(operands[2])) offset = parseInRange(operands[2], -32768, 32767);
+		else {
+			offset = labelIndex(operands[2], labels) - (instructionIndex + 1); // relative to PC + 4
+			checkRange(offset, -32768, 32767);
+		}
+		return encodeI(opcode, rs, rt, offset);
+	}
+	case Format::Jump:
+		break;
+	}
+
+	string_view target = splitOperands(line, 1)[0];
+	if (isNumericTarget(target)) return encodeJ(opcode, static_cast<uint32_t>(parseInRange(target, 0, 67108863)));
+	return encodeJ(opcode, static_cast<uint32_t>(labelIndex(target, labels)) | 1u << 20); // bit for the 0x00400000 base address
 }
 
-string jr(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(8, 6);
-	string shamt = decimalToBinary(0, 5);
-	string rt = decimalToBinary(0, 5);
-	string rd = decimalToBinary(0, 5);
-	vector<string> fields = R(currentLine);
-	string result = opcode + fields[0] + rt + rd + shamt + function;
-	return result;
 }
 
-string mfhi(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(16, 6);
-	string shamt = decimalToBinary(0, 5);
-	string rs = decimalToBinary(0, 5);
-	string rt = decimalToBinary(0, 5);
-	vector<string> fields = R(currentLine);
-	string result = opcode + rs + rt + fields[0] + shamt + function;
-	return result;
-}
-
-string mflo(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(18, 6);
-	string shamt = decimalToBinary(0, 5);
-	string rs = decimalToBinary(0, 5);
-	string rt = decimalToBinary(0, 5);
-	vector<string> fields = R(currentLine);
-	string result = opcode + rs + rt + fields[0] + shamt + function;
-	return result;
-}
-
-string mult(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(24, 6);
-	string shamt = decimalToBinary(0, 5);
-	string rd = decimalToBinary(0, 5);
-	vector<string> fields = RR(currentLine);
-	string result = opcode + fields[0] + fields[1] + rd + shamt + function;
-	return result;
-}
-
-string multu(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(25, 6);
-	string shamt = decimalToBinary(0, 5);
-	string rd = decimalToBinary(0, 5);
-	vector<string> fields = RR(currentLine);
-	string result = opcode + fields[0] + fields[1] + rd + shamt + function;
-	return result;
-}
-
-string divF(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(26, 6);
-	string shamt = decimalToBinary(0, 5);
-	string rd = decimalToBinary(0, 5);
-	vector<string> fields = RR(currentLine);
-	string result = opcode + fields[0] + fields[1] + rd + shamt + function;
-	return result;
-}
-
-string divu(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(27, 6);
-	string shamt = decimalToBinary(0, 5);
-	string rd = decimalToBinary(0, 5);
-	vector<string> fields = RR(currentLine);
-	string result = opcode + fields[0] + fields[1] + rd + shamt + function;
-	return result;
-}
-
-string add(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(32, 6);
-	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(currentLine);
-	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
-	return result;
-}
-
-string addu(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(33, 6);
-	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(currentLine);
-	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
-
-	return result;
-}
-
-string sub(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(34, 6);
-	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(currentLine);
-	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
-
-	return result;
-}
-
-string subu(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(35, 6);
-	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(currentLine);
-	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
-	return result;
-}
-
-string andF(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(36, 6);
-	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(currentLine);
-	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
-	return result;
-}
-
-string orF(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(37, 6);
-	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(currentLine);
-	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
-	return result;
-}
-
-string slt(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(42, 6);
-	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(currentLine);
-	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
-	return result;
-}
-
-string sltu(string currentLine) {
-	string opcode = decimalToBinary(0, 6);
-	string function = decimalToBinary(43, 6);
-	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(currentLine);
-	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
-	return result;
-}
-
-string mul(string currentLine) {
-	string opcode = decimalToBinary(28, 6);
-	string function = decimalToBinary(2, 6);
-	string shamt = decimalToBinary(0, 5);
-	vector<string> fields = RRR(currentLine);
-	string result = opcode + fields[1] + fields[2] + fields[0] + shamt + function;
-	return result;
-}
-
-string beq(string line, unordered_map<string, int> labels, int instructionIndex) {
-	string opcode = decimalToBinary(4, 6);
-	vector<string> fields = RRL(line, labels, instructionIndex);
-	string result = opcode + fields[0] + fields[1] + fields[2];
-	return result;
-}
-
-string bne(string line, unordered_map<string, int> labels, int instructionIndex) {
-	string opcode = decimalToBinary(5, 6);
-	vector<string> fields = RRL(line, labels, instructionIndex);
-	string result = opcode + fields[0] + fields[1] + fields[2];
-	return result;
-}
-
-string addi(string line) {
-	string opcode = decimalToBinary(8, 6);
-	vector<string> fields = RRI(line, false);
-	string result = opcode + fields[1] + fields[0] + fields[2];
-	return result;
-}
-
-string addiu(string line) {
-	string opcode = decimalToBinary(9, 6);
-	vector<string> fields = RRI(line, false);
-	string result = opcode + fields[1] + fields[0] + fields[2];
-	return result;
-}
-
-string slti(string line) {
-	string opcode = decimalToBinary(10, 6);
-	vector<string> fields = RRI(line, false);
-	string result = opcode + fields[1] + fields[0] + fields[2];
-	return result;
-}
-
-string sltiu(string line) {
-	string opcode = decimalToBinary(11, 6);
-	vector<string> fields = RRI(line, false);
-	string result = opcode + fields[1] + fields[0] + fields[2];
-	return result;
-}
-
-string andi(string line) {
-	string opcode = decimalToBinary(12, 6);
-	vector<string> fields = RRI(line, false, true);
-	string result = opcode + fields[1] + fields[0] + fields[2];
-	return result;
-}
-
-string ori(string line) {
-	string opcode = decimalToBinary(13, 6);
-	vector<string> fields = RRI(line, false, true);
-	string result = opcode + fields[1] + fields[0] + fields[2];
-	return result;
-}
-
-string lui(string line) {
-	string opcode = decimalToBinary(15, 6);
-	vector<string> fields = RI(line);
-	string result = opcode + decimalToBinary(0, 5) + fields[0] + fields[1];
-	return result;
-}
-
-string lw(string line) {
-	string opcode = decimalToBinary(35, 6);
-	vector<string> fields = RMI(line);
-	string result = opcode + fields[1] + fields[0] + fields[2];
-	return result;
-}
-
-string sw(string line) {
-	string opcode = decimalToBinary(43, 6);
-	vector<string> fields = RMI(line);
-	string result = opcode + fields[1] + fields[0] + fields[2];
-	return result;
-}
-
-string j(string line, unordered_map<string, int> labels, int instructionIndex) {
-	string opcode = decimalToBinary(2, 6);
-	vector<string> fields = L(line, labels, instructionIndex);
-	string result = opcode + fields[0];
-	return result;
-}
-
-string jal(string line, unordered_map<string, int> labels, int instructionIndex) {
-	string opcode = decimalToBinary(3, 6);
-	vector<string> fields = L(line, labels, instructionIndex);
-	string result = opcode + fields[0];
-	return result;
+uint32_t assembleInstruction(string_view operands, string_view mnemonic, const LabelMap& labels, int instructionIndex) {
+	for (const Descriptor& instruction : INSTRUCTIONS) {
+		if (instruction.mnemonic == mnemonic) return encode(instruction, operands, labels, instructionIndex);
+	}
+	throw invalid_argument("unknown instruction '" + string(mnemonic) + "'");
 }
