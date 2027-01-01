@@ -17,7 +17,7 @@ string decimalParaBin(int numero, int tam) {
 			binario = "0" + binario;
 		}
 	}
-	else { //número negativo
+	else { //nÃºmero negativo
 		numero = numero * -1;
 		while (numero > 0) {
 			if (numero % 2 == 0) binario = "1" + binario;
@@ -144,7 +144,7 @@ string registradorParaBin(string registrador, int tam) {
 		equivalente = 31;
 	}
 	else {
-		cerr << "Registrador não existe!";
+		cerr << "Registrador nÃ£o existe!";
 		exit(0);
 	}
 	return decimalParaBin(equivalente,tam);
@@ -156,7 +156,7 @@ string binarioParaHexadecimal(string binario) { //tam = 32 caracteres //salvar d
 	for (int k = 0; k < 31; k += 4) { //separa o binario em grupos de 4 caracteres (de 0-31)
 		bin = binario.substr(k, 4);
 
-		map<string, char> hexMap = { //as traduções possiveis
+		map<string, char> hexMap = { //as traduÃ§Ãµes possiveis
 		{"0000", '0'}, {"0001", '1'}, {"0010", '2'}, {"0011", '3'},
 		{"0100", '4'}, {"0101", '5'}, {"0110", '6'}, {"0111", '7'},
 		{"1000", '8'}, {"1001", '9'}, {"1010", 'a'}, {"1011", 'b'},
@@ -168,7 +168,7 @@ string binarioParaHexadecimal(string binario) { //tam = 32 caracteres //salvar d
 		hexadecimal += hex;
 	}
 
-	while (hexadecimal.length() < 8) { //se o hexadecimal não tiver 8 caracteres, adiciona 0's no inicio
+	while (hexadecimal.length() < 8) { //se o hexadecimal nÃ£o tiver 8 caracteres, adiciona 0's no inicio
 		hexadecimal.insert(0, "0");
 	}
 

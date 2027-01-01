@@ -1,1 +1,17 @@
+# Visual Studio
 .vs/
+x64/
+Debug/
+Release/
+*.user
+*.suo
+*.ipch
+Browse.VC.db*
+
+# Build outputs
+build/
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.tlog

@@ -182,7 +182,7 @@ string subu(string linhaAtual) {
 	return resultado;
 }
 
-string andF(string linhaAtual) { // n„o tenho certeza se È "andf" no seu
+string andF(string linhaAtual) { // n√£o tenho certeza se √© "andf" no seu
 	string opcode = decimalParaBin(0, 6);
 	string function = decimalParaBin(36, 6);
 	string shamt = decimalParaBin(0, 5);
@@ -191,7 +191,7 @@ string andF(string linhaAtual) { // n„o tenho certeza se È "andf" no seu
 	return resultado;
 }
 
-string orF(string linhaAtual) { // n„o tenho certeza se È "orf" no seu
+string orF(string linhaAtual) { // n√£o tenho certeza se √© "orf" no seu
 	string opcode = decimalParaBin(0, 6);
 	string function = decimalParaBin(37, 6);
 	string shamt = decimalParaBin(0, 5);
