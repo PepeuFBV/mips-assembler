@@ -1,5 +1,4 @@
 #include <algorithm>
-#include <iostream>
 #include <climits>
 #include <cstdint>
 #include <cstdlib>
@@ -23,9 +22,8 @@ string decimalToBinary(int number, int bitWidth) {
 }
 
 string trim(const string& text) {
-	const char* whitespace = " \t\r\n\f\v";
-	size_t first = text.find_first_not_of(whitespace);
-	return first == string::npos ? "" : text.substr(first, text.find_last_not_of(whitespace) - first + 1);
+	size_t first = text.find_first_not_of(WHITESPACE);
+	return first == string::npos ? "" : text.substr(first, text.find_last_not_of(WHITESPACE) - first + 1);
 }
 
 void checkRange(long long value, int min, int max) {

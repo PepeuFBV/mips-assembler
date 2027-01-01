@@ -76,7 +76,7 @@ int main() {
             lineNumber = instructions[i].line;
             const string& text = instructions[i].text;
 
-            size_t separator = text.find_first_of(" \t\f\v\r"); // "mnemonic operand, operand, ..."
+            size_t separator = text.find_first_of(WHITESPACE); // "mnemonic operand, operand, ..."
             string mnemonic = text.substr(0, separator);
             string operands = separator == string::npos ? "" : trim(text.substr(separator));
 

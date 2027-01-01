@@ -46,8 +46,10 @@ vector<string> RRL(string line, unordered_map<string, int> labels, int instructi
 
 	int offset;
 	if (isNumericTarget(operands[2])) offset = parseInRange(operands[2], -32768, 32767);
-	else offset = labelIndex(operands[2], labels) - (instructionIndex + 1); // relative to PC + 4
-	checkRange(offset, -32768, 32767);
+	else {
+		offset = labelIndex(operands[2], labels) - (instructionIndex + 1); // relative to PC + 4
+		checkRange(offset, -32768, 32767);
+	}
 
 	vector<string> fields = { r1, r2, decimalToBinary(offset, 16) };
 	return fields;
