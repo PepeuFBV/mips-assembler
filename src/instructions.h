@@ -30,8 +30,8 @@ string slt(string currentLine);
 string sltu(string currentLine);
 string mul(string currentLine);
 
-string beq(string currentLine, unordered_map<string, int> labels, int lineNumber);
-string bne(string currentLine, unordered_map<string, int> labels, int lineNumber);
+string beq(string currentLine, unordered_map<string, int> labels, int instructionIndex);
+string bne(string currentLine, unordered_map<string, int> labels, int instructionIndex);
 string addi(string currentLine);
 string addiu(string currentLine);
 string slti(string currentLine);
@@ -42,5 +42,5 @@ string lui(string currentLine);
 string lw(string currentLine);
 string sw(string currentLine);
 
-string j(string currentLine, unordered_map<string, int> labels, int lineNumber);
-string jal(string currentLine, unordered_map<string, int> labels, int lineNumber);
+string j(string currentLine, unordered_map<string, int> labels, int instructionIndex);
+string jal(string currentLine, unordered_map<string, int> labels, int instructionIndex);

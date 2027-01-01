@@ -1,5 +1,5 @@
 #include <iostream>
-#include <algorithm>
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include <unordered_map>
@@ -8,109 +8,89 @@
 
 using namespace std;
 
-vector<string> RRL(string line, unordered_map<string, int> labels, int lineNumber) {
-	string r1, r2, label;
+vector<string> splitOperands(const string& line, size_t expected) {
+	vector<string> operands;
+	if (!line.empty()) {
+		size_t start = 0, comma;
+		while ((comma = line.find(',', start)) != string::npos) {
+			operands.push_back(trim(line.substr(start, comma - start)));
+			start = comma + 1;
+		}
+		operands.push_back(trim(line.substr(start)));
+	}
 
-	size_t endIndex = line.find(',');
-	r1 = registerToBinary(line.substr(0, endIndex), 5);
+	if (operands.size() != expected) {
+		throw invalid_argument("expected " + to_string(expected) + (expected == 1 ? " operand" : " operands") + ", got " + to_string(operands.size()));
+	}
+	for (const string& operand : operands) {
+		if (operand.empty()) throw invalid_argument("missing operand");
+	}
+	return operands;
+}
 
-	line = line.substr(endIndex + 1, line.length());
+// A branch or jump target is either a number, used as is, or a label
+bool isNumericTarget(const string& target) {
+	return string("+-0123456789").find(target[0]) != string::npos;
+}
 
-	endIndex = line.find(',');
-	r2 = registerToBinary(line.substr(0, endIndex), 5);
+int labelIndex(const string& label, const unordered_map<string, int>& labels) {
+	auto match = labels.find(label);
+	if (match == labels.end()) throw invalid_argument("undefined label '" + label + "'");
+	return match->second;
+}
 
-	line = line.substr(endIndex + 1, line.length());
+vector<string> RRL(string line, unordered_map<string, int> labels, int instructionIndex) {
+	vector<string> operands = splitOperands(line, 3);
+	string r1 = registerToBinary(operands[0], 5);
+	string r2 = registerToBinary(operands[1], 5);
 
-	size_t startIndex = line.find(' ');
-	label = line.substr(startIndex + 1, line.length());
-	int offset = (labels[label] - 1) - (lineNumber + 1); // relative to PC + 4
-	checkRange(offset, -32768, 32767);
-	string labelAddress = decimalToBinary(offset, 16);
+	int offset;
+	if (isNumericTarget(operands[2])) offset = parseInRange(operands[2], -32768, 32767);
+	else {
+		offset = labelIndex(operands[2], labels) - (instructionIndex + 1); // relative to PC + 4
+		checkRange(offset, -32768, 32767);
+	}
 
-	vector<string> fields = { r1, r2, labelAddress };
+	vector<string> fields = { r1, r2, decimalToBinary(offset, 16) };
 	return fields;
 }
 
 vector<string> RRR(string line) {
-	string r1, r2, r3;
-
-	size_t endIndex = line.find(',');
-	r1 = registerToBinary(line.substr(0, endIndex), 5);
-
-	line = line.substr(endIndex + 1, line.length());
-
-	endIndex = line.find(',');
-	r2 = registerToBinary(line.substr(0, endIndex), 5);
-
-	line = line.substr(endIndex + 1, line.length());
-
-	endIndex = line.find(',');
-	r3 = registerToBinary(line.substr(0, endIndex), 5);
-
-	vector<string> fields = { r1, r2, r3 };
+	vector<string> operands = splitOperands(line, 3);
+	vector<string> fields = { registerToBinary(operands[0], 5), registerToBinary(operands[1], 5), registerToBinary(operands[2], 5) };
 	return fields;
 }
 
 vector<string> RRI(string line, bool isRfamily, bool isUnsigned) {
-	string r1, r2, immediate;
+	vector<string> operands = splitOperands(line, 3);
+	string r1 = registerToBinary(operands[0], 5);
+	string r2 = registerToBinary(operands[1], 5);
+	string immediate;
 
-	size_t endIndex = line.find(',');
-	r1 = registerToBinary(line.substr(0, endIndex), 5);
-
-	line = line.substr(endIndex + 1, line.length());
-
-	endIndex = line.find(',');
-	r2 = registerToBinary(line.substr(0, endIndex), 5);
-
-	line = line.substr(endIndex + 1, line.length());
-
-	size_t startIndex = line.find(' ');
-	immediate = line.substr(startIndex + 1, line.length());
-
-	if (isRfamily) immediate = decimalToBinary(parseInRange(immediate, 0, 31), 5);
-	else if (isUnsigned) immediate = decimalToBinary(parseInRange(immediate, 0, 65535), 16);
-	else immediate = decimalToBinary(parseInRange(immediate, -32768, 32767), 16);
+	if (isRfamily) immediate = decimalToBinary(parseInRange(operands[2], 0, 31), 5);
+	else if (isUnsigned) immediate = decimalToBinary(parseInRange(operands[2], 0, 65535), 16);
+	else immediate = decimalToBinary(parseInRange(operands[2], -32768, 32767), 16);
 
 	vector<string> fields = { r1, r2, immediate };
 	return fields;
 }
 
 vector<string> R(string line) {
-	string r;
-
-	size_t endIndex = line.find(',');
-	r = registerToBinary(line.substr(0, endIndex), 5);
-
-	vector<string> fields = { r };
+	vector<string> operands = splitOperands(line, 1);
+	vector<string> fields = { registerToBinary(operands[0], 5) };
 	return fields;
 }
 
 vector<string> RR(string line) {
-	string r1, r2;
-
-	size_t endIndex = line.find(',');
-	r1 = registerToBinary(line.substr(0, endIndex), 5);
-
-	line = line.substr(endIndex + 1, line.length());
-
-	endIndex = line.find(',');
-	r2 = registerToBinary(line.substr(0, endIndex), 5);
-
-	vector<string> fields = { r1, r2 };
+	vector<string> operands = splitOperands(line, 2);
+	vector<string> fields = { registerToBinary(operands[0], 5), registerToBinary(operands[1], 5) };
 	return fields;
 }
 
 vector<string> RI(string line) {
-	string r, immediate;
-
-	size_t endIndex = line.find(',');
-	r = registerToBinary(line.substr(0, endIndex), 5);
-
-	line = line.substr(endIndex + 1, line.length());
-
-	size_t startIndex = line.find(' ');
-	immediate = line.substr(startIndex + 1, line.length());
-	immediate = decimalToBinary(parseInRange(immediate, 0, 65535), 16);
+	vector<string> operands = splitOperands(line, 2);
+	string r = registerToBinary(operands[0], 5);
+	string immediate = decimalToBinary(parseInRange(operands[1], 0, 65535), 16);
 
 	vector<string> fields = { r, immediate };
 	return fields;
@@ -122,36 +102,32 @@ vector<string> I(string line) {
 }
 
 vector<string> RMI(string line) { // used by lw and sw
-	string r1, r2, offset;
+	vector<string> operands = splitOperands(line, 2);
+	string r1 = registerToBinary(operands[0], 5);
 
-	size_t endIndex = line.find(',');
-	r1 = registerToBinary(line.substr(0, endIndex), 5);
+	const string& memory = operands[1];
+	size_t open = memory.find('(');
+	if (open == string::npos || memory.back() != ')') throw invalid_argument("invalid memory operand '" + memory + "'");
 
-	line = line.substr(endIndex + 1, line.length());
-
-	line.erase(remove(line.begin(), line.end(), ' '), line.end());
-	
-	endIndex = line.find('(');
-	offset = line.substr(0, endIndex);
-
-	offset = decimalToBinary(parseInRange(offset, -32768, 32767), 16);
-
-	size_t registerStart = line.find('(') + 1;
-	size_t registerEnd = line.find(')');
-	r2 = registerToBinary(line.substr(registerStart, registerEnd - registerStart), 5);
+	string offset = decimalToBinary(parseInRange(trim(memory.substr(0, open)), -32768, 32767), 16);
+	string r2 = registerToBinary(memory.substr(open + 1, memory.size() - open - 2), 5);
 
 	vector<string> fields = { r1, r2, offset };
 	return fields;
 }
 
-vector<string> L(string line, unordered_map<string, int> labels, int lineNumber) {
-	string label;
-	
-	label = line.substr(0, line.length());
+vector<string> L(string line, unordered_map<string, int> labels, int) {
+	string target = splitOperands(line, 1)[0];
+	string address;
 
-	string labelAddress = decimalToBinary(labels[label] - 1, 26);
-	labelAddress[5] = '1'; // set the bit for the 0x00400000 base address
+	if (isNumericTarget(target)) {
+		address = decimalToBinary(parseInRange(target, 0, 67108863), 26);
+	}
+	else {
+		address = decimalToBinary(labelIndex(target, labels), 26);
+		address[5] = '1'; // set the bit for the 0x00400000 base address
+	}
 
-	vector<string> fields = { labelAddress };
+	vector<string> fields = { address };
 	return fields;
 }

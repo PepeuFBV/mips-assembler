@@ -1,5 +1,4 @@
 #include <algorithm>
-#include <iostream>
 #include <climits>
 #include <cstdint>
 #include <cstdlib>
@@ -22,14 +21,23 @@ string decimalToBinary(int number, int bitWidth) {
 	return binary;
 }
 
+string trim(const string& text) {
+	size_t first = text.find_first_not_of(WHITESPACE);
+	return first == string::npos ? "" : text.substr(first, text.find_last_not_of(WHITESPACE) - first + 1);
+}
+
 void checkRange(long long value, int min, int max) {
 	if (value < min || value > max) {
-		cerr << "Error: value out of range (" << min << " to " << max << ")!\n";
-		exit(1);
+		throw invalid_argument("value out of range (" + to_string(min) + " to " + to_string(max) + ")");
 	}
 }
 
 int parseInRange(const string& text, int min, int max) {
+	size_t digits = !text.empty() && (text[0] == '-' || text[0] == '+') ? 1 : 0;
+	if (digits == text.size() || text.find_first_not_of("0123456789", digits) != string::npos) {
+		throw invalid_argument("invalid number '" + text + "'");
+	}
+
 	long long value;
 	try {
 		value = stoll(text);
@@ -53,9 +61,7 @@ string registerToBinary(const string& operand, int bitWidth) {
 		{"gp", 28}, {"sp", 29}, {"fp", 30}, {"s8", 30}, {"ra", 31}
 	};
 
-	const char* whitespace = " \t\r\n";
-	size_t first = operand.find_first_not_of(whitespace);
-	string text = first == string::npos ? "" : operand.substr(first, operand.find_last_not_of(whitespace) - first + 1);
+	string text = trim(operand);
 	string reg = text.empty() || text[0] != '$' ? "" : text.substr(1);
 
 	int regNumber = -1;

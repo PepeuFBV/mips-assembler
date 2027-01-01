@@ -92,6 +92,84 @@ B: beq $sp, $sp, B
 
 TRAILING_SPACE_CASE = case("trailing_space", "jr $ra  \nadd $t0, $s1, $s2 \r\n", ["03e00008", "02324020"])
 
+FORMATTING_SOURCE = """\
+# header: a comment
+
+ \t
+L1:
+\tadd\t$t0,$s1,$s2   # comment: with a colon
+  L2:
+# comment between a label and its instruction
+\t\taddi $t1 , $s3 ,7
+L3 :  beq $t0,$t1,L1
+A: B:
+
+ j\tL2
+jal B#no space
+beq $t0, $t1, END
+END:
+"""
+FORMATTING_WORDS = ["02324020", "22690007", "1109fffd", "08100001", "0c100003", "11090000"]
+FORMATTING_CASE = case("formatting", FORMATTING_SOURCE, FORMATTING_WORDS)
+CRLF_CASE = case("crlf", FORMATTING_SOURCE.replace("\n", "\r\n"), FORMATTING_WORDS)
+
+MEMORY_OPERANDS_CASE = case("memory_operands", """\
+lw $t0,4($t1)
+lw\t$t0 ,\t-4 ( $t1 )
+sw $t0, 100 ($t1)
+""", ["8d280004", "8d28fffc", "ad280064"])
+
+NUMERIC_TARGETS_CASE = case("numeric_targets", """\
+beq $8, $9, 3
+bne $8, $9, 3
+j 1000
+jal 1000
+beq $8, $9, -32768
+bne $8, $9, 32767
+j 0
+jal 67108863
+""", ["11090003", "15090003", "080003e8", "0c0003e8", "11098000", "15097fff", "08000000", "0fffffff"])
+
+NO_INSTRUCTIONS_CASE = case("no_instructions", "# only a comment\n\n \t\nEND:\n", [])
+
+# Each entry is (name, source, message after "Error: ", source line)
+LINE_ERRORS = [
+    ("unknown_opcode", "# c\n\nfoo $t0\n", "unknown instruction 'foo'", 3),
+    ("undefined_jump_label", "j nowhere\n", "undefined label 'nowhere'", 1),
+    ("undefined_branch_label", "jr $ra\nbeq $t0, $t1, nowhere\n", "undefined label 'nowhere'", 2),
+    ("duplicate_label", "L: jr $ra\n\nL: jr $ra\n", "duplicate label 'L'", 3),
+    ("empty_label", ": jr $ra\n", "invalid label ''", 1),
+    ("spaced_label", "my label: jr $ra\n", "invalid label 'my label'", 1),
+    ("numeric_label", "1: jr $ra\n", "invalid label '1'", 1),
+    ("comma_label", "a,b: jr $ra\n", "invalid label 'a,b'", 1),
+    ("too_few_operands", "add $t0, $t1\n", "expected 3 operands, got 2", 1),
+    ("too_many_operands", "add $t0, $t1, $t2, $t3\n", "expected 3 operands, got 4", 1),
+    ("extra_register", "jr $ra, $t0\n", "expected 1 operand, got 2", 1),
+    ("extra_immediate", "lui $t0, 1, 2\n", "expected 2 operands, got 3", 1),
+    ("extra_target", "j 1, 2\n", "expected 1 operand, got 2", 1),
+    ("no_operands", "jr\n", "expected 1 operand, got 0", 1),
+    ("trailing_comma", "mult $t0, $t1,\n", "expected 2 operands, got 3", 1),
+    ("empty_operand", "add $t0, , $t2\n", "missing operand", 1),
+    ("unclosed_base", "lw $t0, 4($t1\n", "invalid memory operand '4($t1'", 1),
+    ("text_after_base", "lw $t0, 4($t1)x\n", "invalid memory operand '4($t1)x'", 1),
+    ("no_base", "sw $t0, 4\n", "invalid memory operand '4'", 1),
+    ("hex_immediate", "addi $t0, $t1, 0xFF\n", "invalid number '0xFF'", 1),
+    ("suffixed_immediate", "addi $t0, $t1, 10abc\n", "invalid number '10abc'", 1),
+    ("word_immediate", "ori $t0, $t1, abc\n", "invalid number 'abc'", 1),
+    ("spaced_immediate", "lui $t0, 1 0\n", "invalid number '1 0'", 1),
+    ("hex_shamt", "sll $t0, $t1, 0x1\n", "invalid number '0x1'", 1),
+    ("hex_offset", "lw $t0, 0x4($t1)\n", "invalid number '0x4'", 1),
+    ("empty_offset", "lw $t0, ($t1)\n", "invalid number ''", 1),
+    ("hex_jump", "j 0x100\n", "invalid number '0x100'", 1),
+    ("suffixed_branch", "beq $t0, $t1, 3x\n", "invalid number '3x'", 1),
+    ("jump_negative", "j -1\n", "value out of range (0 to 67108863)", 1),
+    ("jump_high", "jal 67108864\n", "value out of range (0 to 67108863)", 1),
+    ("numeric_branch_high", "beq $t0, $t1, 32768\n", "value out of range (-32768 to 32767)", 1),
+    ("numeric_branch_low", "bne $t0, $t1, -32769\n", "value out of range (-32768 to 32767)", 1),
+    ("line_of_range_error", "# c\r\n\r\nL:\r\naddi $t0, $t1, 32768\r\n", "value out of range (-32768 to 32767)", 4),
+    ("line_of_register_error", "\njr $ra\n# c\njr $xx\n", "invalid register '$xx'", 4),
+]
+
 INVALID_REGISTER = [
     ("number_32", "jr $32\n"),
     ("number_negative", "jr $-1\n"),
@@ -151,10 +229,24 @@ def run_error_case(binary, name, source, message):
     return True
 
 
+def run_blocked_file_case(binary, name, suffix, message):
+    with tempfile.TemporaryDirectory() as tmp:
+        work = pathlib.Path(tmp)
+        (work / f"{name}.{suffix}").mkdir()
+        if suffix != "asm":
+            (work / f"{name}.asm").write_text(EXAMPLE_ASM)
+        result = subprocess.run([binary], input=f"{name}\n", cwd=work, capture_output=True, text=True, timeout=60)
+    if result.returncode != 1 or not result.stderr.startswith(message):
+        print(f"FAIL {name}: expected exit code 1 and '{message}', got {result.returncode}\n{result.stderr}")
+        return False
+    print(f"PASS {name}")
+    return True
+
+
 def run_case(binary, name, source, expected_bin, expected_hex):
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp)
-        (work / f"{name}.asm").write_text(source)
+        (work / f"{name}.asm").write_text(source, encoding="utf-8")
         result = subprocess.run([binary], input=f"{name}\n", cwd=work, capture_output=True, text=True, timeout=60)
         if result.returncode != 0:
             print(f"FAIL {name}: exit code {result.returncode}\n{result.stderr}")
@@ -177,6 +269,9 @@ def main():
     binary = str(pathlib.Path(sys.argv[1]).resolve())
     cases = [
         ("example", EXAMPLE_ASM, EXAMPLE_BIN, EXAMPLE_HEX),
+        ("byte_order_mark", "\ufeff" + EXAMPLE_ASM, EXAMPLE_BIN, EXAMPLE_HEX),
+        ("cr_only", EXAMPLE_ASM.replace("\n", " # comment\r"), EXAMPLE_BIN, EXAMPLE_HEX),
+        ("loose_labels", EXAMPLE_ASM.replace("L1", "loop-1").replace("L2", "in\u00edcio"), EXAMPLE_BIN, EXAMPLE_HEX),
         ("sample", *((SRC / f"sample.{suffix}").read_text() for suffix in ("asm", "bin", "hex"))),
         NEGATIVE_CASE,
         LIMITS_CASE,
@@ -186,10 +281,19 @@ def main():
         NUMERIC_REGISTERS_CASE,
         SP_CASE,
         TRAILING_SPACE_CASE,
+        FORMATTING_CASE,
+        CRLF_CASE,
+        MEMORY_OPERANDS_CASE,
+        NUMERIC_TARGETS_CASE,
+        NO_INSTRUCTIONS_CASE,
     ]
     results = [run_case(binary, *case) for case in cases]
     results += [run_error_case(binary, *error_case, "Error: value out of range") for error_case in OUT_OF_RANGE]
     results += [run_error_case(binary, *error_case, "Error: invalid register") for error_case in INVALID_REGISTER]
+    results += [run_error_case(binary, name, source, f"Error: {message} on line {line}\n")
+                for name, source, message, line in LINE_ERRORS]
+    results.append(run_blocked_file_case(binary, "source_is_directory", "asm", "Error: could not"))
+    results.append(run_blocked_file_case(binary, "output_is_directory", "hex", "Error: could not write"))
     print(f"{len(results)} run, {results.count(False)} failed")
     sys.exit(0 if all(results) else 1)
 
