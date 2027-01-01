@@ -87,7 +87,8 @@ Both passes count every line, so each line must hold one instruction (optionally
 - Values must be in range. A value outside its range prints `Error: value out of range (MIN to MAX)!` and exits with status 1:
   - Register numbers, such as `$31`: 0 to 31.
   - Shift amounts in `sll` and `srl`: 0 to 31.
-  - Immediates, and the offsets of `lw` and `sw`: -32768 to 65535.
+  - Immediates of `addi`, `addiu`, `slti` and `sltiu`, and the offsets of `lw` and `sw`: -32768 to 32767.
+  - Immediates of `andi`, `ori` and `lui`: 0 to 65535.
   - Branch offsets for `beq` and `bne`, in instructions: -32768 to 32767.
 - `beq`, `bne`, `j` and `jal` take a label name as their target.
 - The program starts at address `0x00400000`. Instruction `n`, counting from 0, is at `0x00400000 + 4n`.

@@ -31,14 +31,22 @@ sw $t0, -4($t1)
 
 LIMITS_CASE = case("limits", """\
 addi $t0, $t1, -32768
+addi $t0, $t1, 32767
+addiu $t0, $t1, -32768
+slti $t0, $t1, 32767
+sltiu $t0, $t1, -32768
+andi $t0, $t1, 0
+andi $t0, $t1, 65535
 ori $t0, $t1, 65535
+lui $t0, 0
 lui $t0, 65535
 lw $t0, -32768($t1)
-sw $t0, 65535($t1)
+sw $t0, 32767($t1)
 sll $t0, $t1, 0
 sll $t0, $t1, 31
 srl $t0, $t1, 31
-""", ["21288000", "3528ffff", "3c08ffff", "8d288000", "ad28ffff", "00094000", "000947c0", "000947c2"])
+""", ["21288000", "21287fff", "25288000", "29287fff", "2d288000", "31280000", "3128ffff", "3528ffff",
+      "3c080000", "3c08ffff", "8d288000", "ad287fff", "00094000", "000947c0", "000947c2"])
 
 BRANCH_CASE = case("branches", """\
 B: add $t0, $s1, $s2
@@ -61,11 +69,19 @@ FAR_BRANCH_CASE = case("far_branch", far_branch(32767) + "add $t0, $s1, $s2\n" *
 OUT_OF_RANGE = [
     ("shamt_high", "sll $t0, $t1, 32\n"),
     ("shamt_negative", "srl $t0, $t1, -1\n"),
-    ("immediate_high", "addi $t0, $t1, 65536\n"),
+    ("immediate_high", "addi $t0, $t1, 32768\n"),
     ("immediate_low", "addi $t0, $t1, -32769\n"),
     ("immediate_huge", "addi $t0, $t1, 99999999999999999999\n"),
+    ("addiu_high", "addiu $t0, $t1, 32768\n"),
+    ("slti_high", "slti $t0, $t1, 32768\n"),
+    ("sltiu_high", "sltiu $t0, $t1, 32768\n"),
+    ("andi_negative", "andi $t0, $t1, -1\n"),
+    ("andi_high", "andi $t0, $t1, 65536\n"),
+    ("ori_negative", "ori $t0, $t1, -1\n"),
+    ("ori_high", "ori $t0, $t1, 65536\n"),
+    ("lui_negative", "lui $t0, -1\n"),
     ("lui_high", "lui $t0, 65536\n"),
-    ("offset_high", "lw $t0, 65536($t1)\n"),
+    ("offset_high", "lw $t0, 32768($t1)\n"),
     ("offset_low", "sw $t0, -32769($t1)\n"),
     ("branch_too_far", far_branch(32768)),
     ("register_high", "jr $32\n"),
