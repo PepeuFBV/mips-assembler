@@ -18,7 +18,7 @@ EXAMPLE_HEX = "v2.0 raw\n" + " ".join(EXAMPLE_WORDS) + "\n"
 
 def case(name, source, words):
     expected_bin = "".join(f"{int(word, 16):032b}\n" for word in words)
-    expected_hex = "v2.0 raw\n" + "".join(" ".join(words[i:i + 4]) + "\n" for i in range(0, len(words), 4))
+    expected_hex = "v2.0 raw\n" + "".join(word + ("\n" if i % 4 == 3 else " ") for i, word in enumerate(words))
     return name, source, expected_bin, expected_hex
 
 
