@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <string>
 #include <map>
+#include <unordered_map>
 #include <stdexcept>
 #include "converter.h"
 
@@ -39,122 +40,34 @@ int parseInRange(const string& text, int min, int max) {
 	return static_cast<int>(value);
 }
 
-string registerToBinary(string reg, int bitWidth) {
-	int regNumber;
-	if (reg.compare("zero") == 0) {
+string registerToBinary(const string& operand, int bitWidth) {
+	static const unordered_map<string, int> names = {
+		{"zero", 0}, {"at", 1}, {"v0", 2}, {"v1", 3},
+		{"a0", 4}, {"a1", 5}, {"a2", 6}, {"a3", 7},
+		{"t0", 8}, {"t1", 9}, {"t2", 10}, {"t3", 11},
+		{"t4", 12}, {"t5", 13}, {"t6", 14}, {"t7", 15},
+		{"s0", 16}, {"s1", 17}, {"s2", 18}, {"s3", 19},
+		{"s4", 20}, {"s5", 21}, {"s6", 22}, {"s7", 23},
+		{"t8", 24}, {"t9", 25}, {"k0", 26}, {"k1", 27},
+		{"gp", 28}, {"sp", 29}, {"fp", 30}, {"s8", 30}, {"ra", 31}
+	};
+
+	const char* whitespace = " \t\r\n";
+	size_t first = operand.find_first_not_of(whitespace);
+	string text = first == string::npos ? "" : operand.substr(first, operand.find_last_not_of(whitespace) - first + 1);
+	string reg = text.empty() || text[0] != '$' ? "" : text.substr(1);
+
+	int regNumber = -1;
+	if (!reg.empty() && reg.find_first_not_of("0123456789") == string::npos) {
 		regNumber = 0;
+		for (size_t i = 0; i < reg.length() && regNumber <= 31; i++) regNumber = regNumber * 10 + (reg[i] - '0');
 	}
-	else if (reg.compare("at") == 0) {
-		regNumber = 1;
+	else if (names.count(reg)) {
+		regNumber = names.at(reg);
 	}
-	else if (reg[0] == 'v') {
-		if (reg[1] == '0') {
-			regNumber = 2;
-		}
-		else if (reg[1] == '1') {
-			regNumber = 3;
-		}
-	}
-	else if (reg[0] == 'a') {
-		if (reg[1] == '0') {
-			regNumber = 4;
-		}
-		else if (reg[1] == '1') {
-			regNumber = 5;
-		}
-		else if (reg[1] == '2') {
-			regNumber = 6;
-		}
-		else if (reg[1] == '3') {
-			regNumber = 7;
-		}
-	}
-	else if (reg[0] == 't') {
-		if (reg[1] == '0') {
-			regNumber = 8;
-		}
-		else if (reg[1] == '1') {
-			regNumber = 9;
-		}
-		else if (reg[1] == '2') {
-			regNumber = 10;
-		}
-		else if (reg[1] == '3') {
-			regNumber = 11;
-		}
-		else if (reg[1] == '4') {
-			regNumber = 12;
-		}
-		else if (reg[1] == '5') {
-			regNumber = 13;
-		}
-		else if (reg[1] == '6') {
-			regNumber = 14;
-		}
-		else if (reg[1] == '7') {
-			regNumber = 15;
-		}
-		else if (reg[1] == '8') {
-			regNumber = 24;
-		}
-		else if (reg[1] == '9') {
-			regNumber = 25;
-		}
-	}
-	else if (reg[0] == 's') {
-		if (reg[1] == '0') {
-			regNumber = 16;
-		}
-		else if (reg[1] == '1') {
-			regNumber = 17;
-		}
-		else if (reg[1] == '2') {
-			regNumber = 18;
-		}
-		else if (reg[1] == '3') {
-			regNumber = 19;
-		}
-		else if (reg[1] == '4') {
-			regNumber = 20;
-		}
-		else if (reg[1] == '5') {
-			regNumber = 21;
-		}
-		else if (reg[1] == '6') {
-			regNumber = 22;
-		}
-		else if (reg[1] == '7') {
-			regNumber = 23;
-		}
-		else if (reg[1] == '8') {
-			regNumber = 30;
-		}
-	}
-	else if (reg[0] == 'k') {
-		if (reg[1] == '0') {
-			regNumber = 26;
-		}
-		else if (reg[1] == '1') {
-			regNumber = 27;
-		}
-	}
-	else if (reg.compare("gp") == 0) {
-		regNumber = 28;
-	}
-	else if (reg.compare("sp") == 0) {
-		regNumber = 29;
-	}
-	else if (reg.compare("fp") == 0) {
-		regNumber = 30;
-	}
-	else if (reg.compare("ra") == 0) {
-		regNumber = 31;
-	}
-	else {
-		cerr << "Error: unknown register!\n";
-		exit(0);
-	}
-	return decimalToBinary(regNumber,bitWidth);
+
+	if (regNumber < 0 || regNumber > 31) throw invalid_argument("invalid register '" + text + "'");
+	return decimalToBinary(regNumber, bitWidth);
 }
 
 string binaryToHex(string binary) {

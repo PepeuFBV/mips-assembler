@@ -1,6 +1,7 @@
 #include <iostream>
 #include <unordered_map>
 #include <fstream>
+#include <stdexcept>
 #include <string>
 #include "commands.h"
 #include "converter.h"
@@ -70,7 +71,13 @@ int main() {
   
         
         string binary, hexadecimal;
-        binary = assembleInstruction(operands, mnemonic, labels, lineNumber);
+        try {
+            binary = assembleInstruction(operands, mnemonic, labels, lineNumber);
+        }
+        catch (const invalid_argument& error) {
+            cerr << "Error: " << error.what() << '\n';
+            return 1;
+        }
         hexadecimal = binaryToHex(binary);
 
         bin << binary << '\n';

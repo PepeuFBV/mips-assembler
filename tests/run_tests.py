@@ -66,6 +66,53 @@ def far_branch(distance):
 
 FAR_BRANCH_CASE = case("far_branch", far_branch(32767) + "add $t0, $s1, $s2\n" * 3, ["11097fff"] + ["02324020"] * 32771)
 
+REGISTER_NAMES = ("zero at v0 v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 t6 t7 "
+                  "s0 s1 s2 s3 s4 s5 s6 s7 t8 t9 k0 k1 gp sp fp ra").split()
+
+
+def jr_word(number):
+    return f"{(number << 21) | 8:08x}"
+
+
+NAMED_REGISTERS_CASE = case("named_registers", "".join(f"jr ${name}\n" for name in REGISTER_NAMES) + "jr $s8\n",
+                            [jr_word(number) for number in range(32)] + [jr_word(30)])
+
+NUMERIC_REGISTERS_CASE = case("numeric_registers", "".join(f"jr ${number}\n" for number in range(32)),
+                              [jr_word(number) for number in range(32)])
+
+SP_CASE = case("sp_operands", """\
+add $sp, $sp, $sp
+addi $sp, $sp, -4
+lw $sp, 4($sp)
+sw $sp, -4($sp)
+lui $sp, 1
+mult $sp, $sp
+B: beq $sp, $sp, B
+""", ["03bde820", "23bdfffc", "8fbd0004", "afbdfffc", "3c1d0001", "03bd0018", "13bdffff"])
+
+TRAILING_SPACE_CASE = case("trailing_space", "jr $ra  \nadd $t0, $s1, $s2 \r\n", ["03e00008", "02324020"])
+
+INVALID_REGISTER = [
+    ("number_32", "jr $32\n"),
+    ("number_negative", "jr $-1\n"),
+    ("number_huge", "add $t0, $t1, $99999999999999999999\n"),
+    ("number_suffix", "jr $1x\n"),
+    ("name_s9", "jr $s9\n"),
+    ("name_x0", "jr $x0\n"),
+    ("name_suffix", "jr $t0x\n"),
+    ("name_empty", "jr $\n"),
+    ("dollar_missing", "jr t0\n"),
+    ("dollar_missing_first", "add t0, $s1, $s2\n"),
+    ("dollar_missing_base", "lw $t0, 4(t1)\n"),
+    ("base_register_high", "lw $t0, 4($40)\n"),
+    ("third_operand", "add $t0, $t1, $s9\n"),
+    ("second_of_two", "mult $t0, $s9\n"),
+    ("immediate_source", "addi $t0, $s9, 1\n"),
+    ("load_immediate_target", "lui $s9, 1\n"),
+    ("load_target", "lw $s9, 4($t1)\n"),
+    ("branch_source", "B: beq $t0, $s9, B\n"),
+]
+
 OUT_OF_RANGE = [
     ("shamt_high", "sll $t0, $t1, 32\n"),
     ("shamt_negative", "srl $t0, $t1, -1\n"),
@@ -84,19 +131,16 @@ OUT_OF_RANGE = [
     ("offset_high", "lw $t0, 32768($t1)\n"),
     ("offset_low", "sw $t0, -32769($t1)\n"),
     ("branch_too_far", far_branch(32768)),
-    ("register_high", "jr $32\n"),
-    ("register_huge", "add $t0, $t1, $99999999999999999999\n"),
-    ("base_register_high", "lw $t0, 4($40)\n"),
 ]
 
 
-def run_error_case(binary, name, source):
+def run_error_case(binary, name, source, message):
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp)
         (work / f"{name}.asm").write_text(source)
         result = subprocess.run([binary], input=f"{name}\n", cwd=work, capture_output=True, text=True, timeout=60)
-    if result.returncode != 1 or not result.stderr.startswith("Error: value out of range"):
-        print(f"FAIL {name}: expected exit code 1 and a range error, got {result.returncode}\n{result.stderr}")
+    if result.returncode != 1 or not result.stderr.startswith(message):
+        print(f"FAIL {name}: expected exit code 1 and {message!r}, got {result.returncode}\n{result.stderr}")
         return False
     print(f"PASS {name}")
     return True
@@ -133,9 +177,14 @@ def main():
         LIMITS_CASE,
         BRANCH_CASE,
         FAR_BRANCH_CASE,
+        NAMED_REGISTERS_CASE,
+        NUMERIC_REGISTERS_CASE,
+        SP_CASE,
+        TRAILING_SPACE_CASE,
     ]
     results = [run_case(binary, *case) for case in cases]
-    results += [run_error_case(binary, *error_case) for error_case in OUT_OF_RANGE]
+    results += [run_error_case(binary, *error_case, "Error: value out of range") for error_case in OUT_OF_RANGE]
+    results += [run_error_case(binary, *error_case, "Error: invalid register") for error_case in INVALID_REGISTER]
     print(f"{len(results)} run, {results.count(False)} failed")
     sys.exit(0 if all(results) else 1)
 
