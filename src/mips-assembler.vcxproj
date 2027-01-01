@@ -131,20 +131,20 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Commands.cpp" />
-    <ClCompile Include="Intructions.cpp" />
-    <ClCompile Include="Converter.cpp" />
-    <ClCompile Include="Main.cpp" />
-    <ClCompile Include="Registers.cpp" />
+    <ClCompile Include="commands.cpp" />
+    <ClCompile Include="instructions.cpp" />
+    <ClCompile Include="converter.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="registers.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="entrada.asm" />
+    <None Include="sample.asm" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Commands.h" />
-    <ClInclude Include="Instructions.h" />
-    <ClInclude Include="Converter.h" />
-    <ClInclude Include="Registers.h" />
+    <ClInclude Include="commands.h" />
+    <ClInclude Include="instructions.h" />
+    <ClInclude Include="converter.h" />
+    <ClInclude Include="registers.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

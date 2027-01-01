@@ -2,8 +2,8 @@
 #include <unordered_map>
 #include <fstream>
 #include <string>
-#include "Commands.h"
-#include "Converter.h"
+#include "commands.h"
+#include "converter.h"
 
 using namespace std;
 
