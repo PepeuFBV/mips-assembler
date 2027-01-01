@@ -243,6 +243,25 @@ def run_blocked_file_case(binary, name, suffix, message):
     return True
 
 
+def run_invocation_case(binary, name, stem, arguments, stdin, message=None):
+    with tempfile.TemporaryDirectory() as tmp:
+        work = pathlib.Path(tmp)
+        source = work / f"{stem}.asm"
+        source.parent.mkdir(exist_ok=True)
+        if message != "Error: could not open file":
+            source.write_text(EXAMPLE_ASM)
+        result = subprocess.run([binary, *arguments], input=stdin, cwd=work, capture_output=True, text=True, timeout=60)
+        outputs = [work / f"{stem}.{suffix}" for suffix in ("bin", "hex")]
+        actual = [output.read_text() if output.exists() else None for output in outputs]
+    expected = [None, None] if message else [EXAMPLE_BIN, EXAMPLE_HEX]
+    prompted = "Enter the project name" in result.stdout
+    if result.returncode != (1 if message else 0) or not result.stderr.startswith(message or "") or actual != expected or prompted == bool(arguments):
+        print(f"FAIL {name}: exit code {result.returncode}\n{result.stdout}{result.stderr}")
+        return False
+    print(f"PASS {name}")
+    return True
+
+
 def run_case(binary, name, source, expected_bin, expected_hex):
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp)
@@ -294,6 +313,16 @@ def main():
                 for name, source, message, line in LINE_ERRORS]
     results.append(run_blocked_file_case(binary, "source_is_directory", "asm", "Error: could not"))
     results.append(run_blocked_file_case(binary, "output_is_directory", "hex", "Error: could not write"))
+    invocations = [
+        ("argument_with_extension", "prog", ["prog.asm"], ""),
+        ("argument_without_extension", "prog", ["prog"], ""),
+        ("argument_path_with_spaces", "my dir/my prog", ["my dir/my prog.asm"], ""),
+        ("argument_missing_file", "prog", ["prog"], "", "Error: could not open file"),
+        ("too_many_arguments", "prog", ["prog", "prog"], "", "Usage:"),
+        ("prompt_name_with_spaces", "my prog", [], "my prog\n"),
+        ("prompt_padded_name", "prog", [], "\n  prog  \n"),
+    ]
+    results += [run_invocation_case(binary, *invocation) for invocation in invocations]
     print(f"{len(results)} run, {results.count(False)} failed")
     sys.exit(0 if all(results) else 1)
 

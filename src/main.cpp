@@ -22,11 +22,24 @@ bool isValidLabel(string_view label) {
     return !label.empty() && !isNumericTarget(label) && label.find_first_of(WHITESPACE) == string_view::npos && label.find(',') == string_view::npos;
 }
 
-int main() {
+int main(int argc, char* argv[]) {
 
-    cout << "Enter the project name: ";
+    if (argc > 2) {
+        cerr << "Usage: mips-assembler [file[.asm]]\n";
+        return 1;
+    }
+
     string projectName;
-    cin >> projectName;
+    if (argc == 2) {
+        projectName = argv[1];
+        if (projectName.size() >= 4 && projectName.compare(projectName.size() - 4, 4, ".asm") == 0) projectName.resize(projectName.size() - 4);
+    }
+    else {
+        cout << "Enter the project name: ";
+        getline(cin >> ws, projectName);
+        projectName = string(trim(projectName));
+    }
+
     ifstream file(projectName + ".asm");
     if (!file.is_open()) {
         cerr << "Error: could not open file\n";
