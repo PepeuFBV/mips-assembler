@@ -29,6 +29,17 @@ lw $t0, -4($t1)
 sw $t0, -4($t1)
 """, ["2128ffff", "2128fffb", "8d28fffc", "ad28fffc"])
 
+LIMITS_CASE = case("limits", """\
+addi $t0, $t1, -32768
+ori $t0, $t1, 65535
+lui $t0, 65535
+lw $t0, -32768($t1)
+sw $t0, 65535($t1)
+sll $t0, $t1, 0
+sll $t0, $t1, 31
+srl $t0, $t1, 31
+""", ["21288000", "3528ffff", "3c08ffff", "8d288000", "ad28ffff", "00094000", "000947c0", "000947c2"])
+
 BRANCH_CASE = case("branches", """\
 B: add $t0, $s1, $s2
     beq $t0, $t1, F
@@ -41,11 +52,45 @@ N: add $t0, $s1, $s2
 """, ["02324020", "11090002", "1109ffff", "15090000", "1509fffb", "11090000", "02324020", "1509fffe"])
 
 
+def far_branch(distance):
+    return "beq $t0, $t1, F\n" + "add $t0, $s1, $s2\n" * distance + "F: add $t0, $s1, $s2\n"
+
+
+FAR_BRANCH_CASE = case("far_branch", far_branch(32767) + "add $t0, $s1, $s2\n" * 3, ["11097fff"] + ["02324020"] * 32771)
+
+OUT_OF_RANGE = [
+    ("shamt_high", "sll $t0, $t1, 32\n"),
+    ("shamt_negative", "srl $t0, $t1, -1\n"),
+    ("immediate_high", "addi $t0, $t1, 65536\n"),
+    ("immediate_low", "addi $t0, $t1, -32769\n"),
+    ("immediate_huge", "addi $t0, $t1, 99999999999999999999\n"),
+    ("lui_high", "lui $t0, 65536\n"),
+    ("offset_high", "lw $t0, 65536($t1)\n"),
+    ("offset_low", "sw $t0, -32769($t1)\n"),
+    ("branch_too_far", far_branch(32768)),
+    ("register_high", "jr $32\n"),
+    ("register_huge", "add $t0, $t1, $99999999999999999999\n"),
+    ("base_register_high", "lw $t0, 4($40)\n"),
+]
+
+
+def run_error_case(binary, name, source):
+    with tempfile.TemporaryDirectory() as tmp:
+        work = pathlib.Path(tmp)
+        (work / f"{name}.asm").write_text(source)
+        result = subprocess.run([binary], input=f"{name}\n", cwd=work, capture_output=True, text=True, timeout=60)
+    if result.returncode != 1 or not result.stderr.startswith("Error: value out of range"):
+        print(f"FAIL {name}: expected exit code 1 and a range error, got {result.returncode}\n{result.stderr}")
+        return False
+    print(f"PASS {name}")
+    return True
+
+
 def run_case(binary, name, source, expected_bin, expected_hex):
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp)
         (work / f"{name}.asm").write_text(source)
-        result = subprocess.run([binary], input=f"{name}\n", cwd=work, capture_output=True, text=True, timeout=10)
+        result = subprocess.run([binary], input=f"{name}\n", cwd=work, capture_output=True, text=True, timeout=60)
         if result.returncode != 0:
             print(f"FAIL {name}: exit code {result.returncode}\n{result.stderr}")
             return False
@@ -54,7 +99,7 @@ def run_case(binary, name, source, expected_bin, expected_hex):
             output = work / f"{name}.{suffix}"
             actual = output.read_text() if output.exists() else None
             if actual != expected:
-                print(f"FAIL {name}.{suffix}\nexpected: {expected!r}\nactual:   {actual!r}\n{result.stderr}")
+                print(f"FAIL {name}.{suffix}\nexpected: {expected[:400]!r}\nactual:   {(actual or '')[:400]!r}\n{result.stderr}")
                 passed = False
     if passed:
         print(f"PASS {name}")
@@ -69,9 +114,12 @@ def main():
         ("example", EXAMPLE_ASM, EXAMPLE_BIN, EXAMPLE_HEX),
         ("sample", *((SRC / f"sample.{suffix}").read_text() for suffix in ("asm", "bin", "hex"))),
         NEGATIVE_CASE,
+        LIMITS_CASE,
         BRANCH_CASE,
+        FAR_BRANCH_CASE,
     ]
     results = [run_case(binary, *case) for case in cases]
+    results += [run_error_case(binary, *error_case) for error_case in OUT_OF_RANGE]
     print(f"{len(results)} run, {results.count(False)} failed")
     sys.exit(0 if all(results) else 1)
 

@@ -1,8 +1,10 @@
 #include <iostream>
+#include <climits>
 #include <cstdint>
 #include <cstdlib>
 #include <string>
 #include <map>
+#include <stdexcept>
 #include "converter.h"
 
 using namespace std;
@@ -16,6 +18,25 @@ string decimalToBinary(int number, int bitWidth) {
 	}
 
 	return binary;
+}
+
+void checkRange(long long value, int min, int max) {
+	if (value < min || value > max) {
+		cerr << "Error: value out of range (" << min << " to " << max << ")!\n";
+		exit(1);
+	}
+}
+
+int parseInRange(const string& text, int min, int max) {
+	long long value;
+	try {
+		value = stoll(text);
+	}
+	catch (const out_of_range&) {
+		value = LLONG_MAX;
+	}
+	checkRange(value, min, max);
+	return static_cast<int>(value);
 }
 
 string registerToBinary(string reg, int bitWidth) {
