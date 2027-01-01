@@ -29,6 +29,11 @@ void checkRange(long long value, int min, int max) {
 }
 
 int parseInRange(const string& text, int min, int max) {
+	size_t digits = !text.empty() && (text[0] == '-' || text[0] == '+') ? 1 : 0;
+	if (digits == text.size() || text.find_first_not_of("0123456789", digits) != string::npos) {
+		throw invalid_argument("invalid number '" + text + "'");
+	}
+
 	long long value;
 	try {
 		value = stoll(text);

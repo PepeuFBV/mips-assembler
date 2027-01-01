@@ -95,6 +95,13 @@ TRAILING_SPACE_CASE = case("trailing_space", "jr $ra  \nadd $t0, $s1, $s2 \r\n",
 # Each entry is (name, source, message after "Error: ", source line)
 LINE_ERRORS = [
     ("line_of_range_error", "jr $ra\naddi $t0, $t1, 32768\n", "value out of range (-32768 to 32767)", 2),
+    ("hex_immediate", "addi $t0, $t1, 0xFF\n", "invalid number '0xFF'", 1),
+    ("suffixed_immediate", "addi $t0, $t1, 10abc\n", "invalid number '10abc'", 1),
+    ("word_immediate", "ori $t0, $t1, abc\n", "invalid number 'abc'", 1),
+    ("spaced_immediate", "lui $t0, 1 0\n", "invalid number '1 0'", 1),
+    ("hex_shamt", "sll $t0, $t1, 0x1\n", "invalid number '0x1'", 1),
+    ("hex_offset", "lw $t0, 0x4($t1)\n", "invalid number '0x4'", 1),
+    ("empty_offset", "lw $t0, ($t1)\n", "invalid number ''", 1),
 ]
 
 INVALID_REGISTER = [
