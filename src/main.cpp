@@ -10,12 +10,12 @@ using namespace std;
 int main() {
 
     string operacao;
-    cout << "Qual o nome do seu projeto? ";
+    cout << "Enter the project name: ";
     string nomeProjeto;
     cin >> nomeProjeto;
     ifstream file(nomeProjeto + ".asm");
     if (!file.is_open() && !file.bad()) {
-        cerr << "Arquivo não pode ser aberto\n"; //exibe a mensagem de erro
+        cerr << "Error: could not open file\n"; //exibe a mensagem de erro
         return 1;
     }
 
@@ -44,7 +44,7 @@ int main() {
 
     file.open(nomeProjeto + ".asm"); //abre o arquivo pela segunda vez para ai realmente transformar em binário
     if (!file.is_open() && !file.bad()) {
-        cerr << "Arquivo não pode ser aberto\n"; //exibe a mensagem de erro
+        cerr << "Error: could not open file\n"; //exibe a mensagem de erro
         return 1;
     }
 
@@ -84,7 +84,7 @@ int main() {
         nLinha++;
     }
 
-    cout << "Arquivos " << nomeProjeto << ".bin e " << nomeProjeto << ".hex foram criados com sucesso!\n";
+    cout << "Files " << nomeProjeto << ".bin and " << nomeProjeto << ".hex created successfully!\n";
     file.close();
     bin.close();
     hex.close();

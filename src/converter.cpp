@@ -144,7 +144,7 @@ string registradorParaBin(string registrador, int tam) {
 		equivalente = 31;
 	}
 	else {
-		cerr << "Registrador não existe!";
+		cerr << "Error: unknown register!\n";
 		exit(0);
 	}
 	return decimalParaBin(equivalente,tam);
