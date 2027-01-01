@@ -227,16 +227,16 @@ string mul(string currentLine) {
 	return result;
 }
 
-string beq(string line, unordered_map<string, int> labels, int lineNumber) {
+string beq(string line, unordered_map<string, int> labels, int instructionIndex) {
 	string opcode = decimalToBinary(4, 6);
-	vector<string> fields = RRL(line, labels, lineNumber);
+	vector<string> fields = RRL(line, labels, instructionIndex);
 	string result = opcode + fields[0] + fields[1] + fields[2];
 	return result;
 }
 
-string bne(string line, unordered_map<string, int> labels, int lineNumber) {
+string bne(string line, unordered_map<string, int> labels, int instructionIndex) {
 	string opcode = decimalToBinary(5, 6);
-	vector<string> fields = RRL(line, labels, lineNumber);
+	vector<string> fields = RRL(line, labels, instructionIndex);
 	string result = opcode + fields[0] + fields[1] + fields[2];
 	return result;
 }
@@ -304,16 +304,16 @@ string sw(string line) {
 	return result;
 }
 
-string j(string line, unordered_map<string, int> labels, int lineNumber) {
+string j(string line, unordered_map<string, int> labels, int instructionIndex) {
 	string opcode = decimalToBinary(2, 6);
-	vector<string> fields = L(line, labels, lineNumber);
+	vector<string> fields = L(line, labels, instructionIndex);
 	string result = opcode + fields[0];
 	return result;
 }
 
-string jal(string line, unordered_map<string, int> labels, int lineNumber) {
+string jal(string line, unordered_map<string, int> labels, int instructionIndex) {
 	string opcode = decimalToBinary(3, 6);
-	vector<string> fields = L(line, labels, lineNumber);
+	vector<string> fields = L(line, labels, instructionIndex);
 	string result = opcode + fields[0];
 	return result;
 }

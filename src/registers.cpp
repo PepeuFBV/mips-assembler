@@ -39,14 +39,14 @@ int labelIndex(const string& label, const unordered_map<string, int>& labels) {
 	return match->second;
 }
 
-vector<string> RRL(string line, unordered_map<string, int> labels, int lineNumber) {
+vector<string> RRL(string line, unordered_map<string, int> labels, int instructionIndex) {
 	vector<string> operands = splitOperands(line, 3);
 	string r1 = registerToBinary(operands[0], 5);
 	string r2 = registerToBinary(operands[1], 5);
 
 	int offset;
 	if (isNumericTarget(operands[2])) offset = parseInRange(operands[2], -32768, 32767);
-	else offset = (labelIndex(operands[2], labels) - 1) - (lineNumber + 1); // relative to PC + 4
+	else offset = labelIndex(operands[2], labels) - (instructionIndex + 1); // relative to PC + 4
 	checkRange(offset, -32768, 32767);
 
 	vector<string> fields = { r1, r2, decimalToBinary(offset, 16) };
@@ -122,7 +122,7 @@ vector<string> L(string line, unordered_map<string, int> labels, int) {
 		address = decimalToBinary(parseInRange(target, 0, 67108863), 26);
 	}
 	else {
-		address = decimalToBinary(labelIndex(target, labels) - 1, 26);
+		address = decimalToBinary(labelIndex(target, labels), 26);
 		address[5] = '1'; // set the bit for the 0x00400000 base address
 	}
 
