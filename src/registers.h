@@ -1,19 +1,17 @@
 #pragma once
 
-#include <iostream>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <map>
 #include <string>
-#include <vector>
-#include <unordered_map>
+#include <string_view>
 
-using namespace std;
+using LabelMap = std::map<std::string, int, std::less<>>; // std::less<> looks up a string_view without copying it
+using Operands = std::array<std::string_view, 3>;
 
-bool isNumericTarget(const string& target);
-vector<string> RRL(string line, unordered_map<string, int> labels, int instructionIndex);
-vector<string> RRR(string line);
-vector<string> RRI(string line, bool isRfamily, bool isUnsigned = false);
-vector<string> RI(string line);
-vector<string> R(string line);
-vector<string> RR(string line);
-vector<string> I(string line);
-vector<string> RMI(string line);
-vector<string> L(string line, unordered_map<string, int> labels, int instructionIndex);
+std::uint32_t parseRegister(std::string_view operand);
+Operands splitOperands(std::string_view line, std::size_t expected);
+bool isNumericTarget(std::string_view target);
+int labelIndex(std::string_view label, const LabelMap& labels);
