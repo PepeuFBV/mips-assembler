@@ -22,6 +22,12 @@ string decimalToBinary(int number, int bitWidth) {
 	return binary;
 }
 
+string trim(const string& text) {
+	const char* whitespace = " \t\r\n\f\v";
+	size_t first = text.find_first_not_of(whitespace);
+	return first == string::npos ? "" : text.substr(first, text.find_last_not_of(whitespace) - first + 1);
+}
+
 void checkRange(long long value, int min, int max) {
 	if (value < min || value > max) {
 		throw invalid_argument("value out of range (" + to_string(min) + " to " + to_string(max) + ")");
@@ -57,9 +63,7 @@ string registerToBinary(const string& operand, int bitWidth) {
 		{"gp", 28}, {"sp", 29}, {"fp", 30}, {"s8", 30}, {"ra", 31}
 	};
 
-	const char* whitespace = " \t\r\n";
-	size_t first = operand.find_first_not_of(whitespace);
-	string text = first == string::npos ? "" : operand.substr(first, operand.find_last_not_of(whitespace) - first + 1);
+	string text = trim(operand);
 	string reg = text.empty() || text[0] != '$' ? "" : text.substr(1);
 
 	int regNumber = -1;

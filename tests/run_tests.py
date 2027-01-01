@@ -103,6 +103,16 @@ LINE_ERRORS = [
     ("hex_offset", "lw $t0, 0x4($t1)\n", "invalid number '0x4'", 1),
     ("empty_offset", "lw $t0, ($t1)\n", "invalid number ''", 1),
     ("unknown_opcode", "foo $t0\n", "unknown instruction 'foo'", 1),
+    ("too_few_operands", "add $t0, $t1\n", "expected 3 operands, got 2", 1),
+    ("too_many_operands", "add $t0, $t1, $t2, $t3\n", "expected 3 operands, got 4", 1),
+    ("extra_register", "jr $ra, $t0\n", "expected 1 operand, got 2", 1),
+    ("extra_immediate", "lui $t0, 1, 2\n", "expected 2 operands, got 3", 1),
+    ("extra_target", "j 1, 2\n", "expected 1 operand, got 2", 1),
+    ("trailing_comma", "mult $t0, $t1,\n", "expected 2 operands, got 3", 1),
+    ("empty_operand", "add $t0, , $t2\n", "missing operand", 1),
+    ("unclosed_base", "lw $t0, 4($t1\n", "invalid memory operand '4($t1'", 1),
+    ("text_after_base", "lw $t0, 4($t1)x\n", "invalid memory operand '4($t1)x'", 1),
+    ("no_base", "sw $t0, 4\n", "invalid memory operand '4'", 1),
 ]
 
 INVALID_REGISTER = [

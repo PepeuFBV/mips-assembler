@@ -5,6 +5,7 @@
 using namespace std;
 
 string decimalToBinary(int number, int bitWidth);
+string trim(const string& text);
 void checkRange(long long value, int min, int max);
 int parseInRange(const string& text, int min, int max);
 string registerToBinary(const string& operand, int bitWidth);
