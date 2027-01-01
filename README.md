@@ -2,7 +2,7 @@
 
 An assembler for MIPS, written in C++. It reads a `.asm` file with labels, instructions and registers, and writes two files: `<name>.bin`, one 32-bit binary word per line, and `<name>.hex`, the same words in the `v2.0 raw` format that Logisim reads for memory contents.
 
-It supports the 31 instructions listed [below](#instructions). [docs/SPEC.md](docs/SPEC.md) summarises what the assignment requires. This README describes what the program does today, including its [known limitations](#known-limitations).
+It supports the 31 instructions listed [below](#instructions). [docs/SPEC.md](docs/SPEC.md) summarises what the assignment requires. This README describes what the program does today.
 
 ## Build and test
 
@@ -16,7 +16,7 @@ ctest --test-dir build -C Release --output-on-failure
 
 CI also passes `-DCMAKE_COMPILE_WARNING_AS_ERROR=ON`, so it fails on compiler warnings, which the commands above do not. CI builds and runs the tests on Ubuntu 24.04 and Windows only; macOS is not tested.
 
-The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, branches forward, backward and to the same line, every register name and number, `$sp` included, comments, blank lines, tabs, CRLF line endings, memory operands, numeric branch and jump targets, and a source with no instructions. The error cases check that invalid input exits with status 1, prints its error message with the line number and writes no output files. Further cases check that a source that cannot be read and an output that cannot be written are reported. The command-line cases check an argument with and without `.asm`, a path with spaces, a missing file and too many arguments. The prompt cases check a name with spaces and a name padded with spaces. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
+The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, branches forward, backward and to the same line, every register name and number, `$sp` included, comments, blank lines, tabs, CRLF line endings, memory operands, numeric branch and jump targets, and a source with no instructions. The error cases check that invalid input exits with status 1, prints its error message with the line number and writes no output files. Further cases check that a source that cannot be read and an output that cannot be written are reported. The command-line cases check an argument with and without `.asm`, an uppercase `.ASM`, a path with spaces, a missing file and too many arguments. The prompt cases check a name with spaces, a name padded with spaces and a name ending in `.asm` or `.ASM`. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
 
 Visual Studio can open this folder directly as a CMake project. A program started from Visual Studio runs in its build output folder, so copy the `.asm` file there or run the program from a terminal.
 
@@ -30,7 +30,7 @@ The program reads a `.asm` source file and writes `<name>.bin` and `<name>.hex` 
 mips-assembler <file>
 ```
 
-`<file>` can include folders and spaces, and can end in `.asm` or not: `mips-assembler demo.asm` and `mips-assembler demo` read the same file. Passing more than one argument prints `Usage: mips-assembler [file[.asm]]` and exits with status 1.
+`<file>` can include folders and spaces, and can end in `.asm` or not: `mips-assembler demo.asm` and `mips-assembler demo` read the same file. The extension is recognised in any letter case, and a name that has it is opened as typed. Passing more than one argument prints `Usage: mips-assembler [file[.asm]]` and exits with status 1.
 
 For example, save this as `demo.asm`:
 
@@ -66,7 +66,7 @@ v2.0 raw
 
 ### Interactive mode
 
-Run the binary with no arguments. It asks for the name without the `.asm` extension:
+Run the binary with no arguments. It asks for the name, with or without the `.asm` extension:
 
 ```text
 $ /path/to/mips-assembler/build/mips-assembler
@@ -194,10 +194,3 @@ All 32 registers can be written by number (`$0` to `$31`) or by name.
 | 29 | `$sp` |
 | 30 | `$fp` or `$s8` |
 | 31 | `$ra` |
-
-## Known limitations
-
-These are current behaviours, confirmed by running the program.
-
-- **The prompt takes the name without `.asm`.** Typing `demo.asm` opens `demo.asm.asm` and prints `Error: could not open file`.
-- **Only a lowercase `.asm` is removed from an argument.** `PROG.ASM` opens `PROG.ASM.asm` and prints `Error: could not open file`.

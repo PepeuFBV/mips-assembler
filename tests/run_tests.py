@@ -243,10 +243,10 @@ def run_blocked_file_case(binary, name, suffix, message):
     return True
 
 
-def run_invocation_case(binary, name, stem, arguments, stdin, message=None):
+def run_invocation_case(binary, name, stem, arguments, stdin, message=None, extension=".asm"):
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp)
-        source = work / f"{stem}.asm"
+        source = work / f"{stem}{extension}"
         source.parent.mkdir(exist_ok=True)
         if message != "Error: could not open file":
             source.write_text(EXAMPLE_ASM)
@@ -321,6 +321,9 @@ def main():
         ("too_many_arguments", "prog", ["prog", "prog"], "", "Usage:"),
         ("prompt_name_with_spaces", "my prog", [], "my prog\n"),
         ("prompt_padded_name", "prog", [], "\n  prog  \n"),
+        ("argument_uppercase_extension", "PROG", ["PROG.ASM"], "", None, ".ASM"),
+        ("prompt_with_extension", "prog", [], "prog.asm\n"),
+        ("prompt_uppercase_extension", "PROG", [], "PROG.ASM\n", None, ".ASM"),
     ]
     results += [run_invocation_case(binary, *invocation) for invocation in invocations]
     print(f"{len(results)} run, {results.count(False)} failed")

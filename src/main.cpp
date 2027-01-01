@@ -1,4 +1,5 @@
 #include <array>
+#include <cctype>
 #include <cstdint>
 #include <iostream>
 #include <fstream>
@@ -30,17 +31,20 @@ int main(int argc, char* argv[]) {
     }
 
     string projectName;
-    if (argc == 2) {
-        projectName = argv[1];
-        if (projectName.size() >= 4 && projectName.compare(projectName.size() - 4, 4, ".asm") == 0) projectName.resize(projectName.size() - 4);
-    }
+    if (argc == 2) projectName = argv[1];
     else {
         cout << "Enter the project name: ";
         getline(cin >> ws, projectName);
         projectName = string(trim(projectName));
     }
 
-    ifstream file(projectName + ".asm");
+    string extension = projectName.substr(projectName.size() < 4 ? projectName.size() : projectName.size() - 4);
+    for (char& letter : extension) letter = static_cast<char>(tolower(static_cast<unsigned char>(letter)));
+    string sourcePath = projectName; // opened as typed when it already ends in .asm
+    if (extension == ".asm") projectName.resize(projectName.size() - 4);
+    else sourcePath += ".asm";
+
+    ifstream file(sourcePath);
     if (!file.is_open()) {
         cerr << "Error: could not open file\n";
         return 1;
