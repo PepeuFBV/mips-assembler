@@ -86,7 +86,7 @@ vector<string> RRR(string line) {
 	return fields;
 }
 
-vector<string> RRI(string line, bool isRfamily) {
+vector<string> RRI(string line, bool isRfamily, bool isUnsigned) {
 	string r1, r2, immediate;
 
 	size_t startIndex = line.find('$');
@@ -117,7 +117,8 @@ vector<string> RRI(string line, bool isRfamily) {
 	immediate = line.substr(startIndex + 1, line.length());
 
 	if (isRfamily) immediate = decimalToBinary(parseInRange(immediate, 0, 31), 5);
-	else immediate = decimalToBinary(parseInRange(immediate, -32768, 65535), 16);
+	else if (isUnsigned) immediate = decimalToBinary(parseInRange(immediate, 0, 65535), 16);
+	else immediate = decimalToBinary(parseInRange(immediate, -32768, 32767), 16);
 
 	vector<string> fields = { r1, r2, immediate };
 	return fields;
@@ -186,7 +187,7 @@ vector<string> RI(string line) {
 
 	startIndex = line.find(' ');
 	immediate = line.substr(startIndex + 1, line.length());
-	immediate = decimalToBinary(parseInRange(immediate, -32768, 65535), 16);
+	immediate = decimalToBinary(parseInRange(immediate, 0, 65535), 16);
 
 	vector<string> fields = { r, immediate };
 	return fields;
@@ -217,7 +218,7 @@ vector<string> RMI(string line) { // used by lw and sw
 	endIndex = line.find('(');
 	offset = line.substr(0, endIndex);
 
-	offset = decimalToBinary(parseInRange(offset, -32768, 65535), 16);
+	offset = decimalToBinary(parseInRange(offset, -32768, 32767), 16);
 
 	size_t registerStart = line.find('(') + 1;
 	size_t registerEnd = line.find(')');

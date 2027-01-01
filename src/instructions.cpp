@@ -271,14 +271,14 @@ string sltiu(string line) {
 
 string andi(string line) {
 	string opcode = decimalToBinary(12, 6);
-	vector<string> fields = RRI(line, false);
+	vector<string> fields = RRI(line, false, true);
 	string result = opcode + fields[1] + fields[0] + fields[2];
 	return result;
 }
 
 string ori(string line) {
 	string opcode = decimalToBinary(13, 6);
-	vector<string> fields = RRI(line, false);
+	vector<string> fields = RRI(line, false, true);
 	string result = opcode + fields[1] + fields[0] + fields[2];
 	return result;
 }

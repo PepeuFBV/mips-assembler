@@ -9,7 +9,7 @@ using namespace std;
 
 vector<string> RRL(string line, unordered_map<string, int> labels, int lineNumber);
 vector<string> RRR(string line);
-vector<string> RRI(string line, bool isRfamily);
+vector<string> RRI(string line, bool isRfamily, bool isUnsigned = false);
 vector<string> RI(string line);
 vector<string> R(string line);
 vector<string> RR(string line);
