@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <climits>
 #include <cstdint>
@@ -59,11 +60,11 @@ string registerToBinary(const string& operand, int bitWidth) {
 
 	int regNumber = -1;
 	if (!reg.empty() && reg.find_first_not_of("0123456789") == string::npos) {
-		regNumber = 0;
-		for (size_t i = 0; i < reg.length() && regNumber <= 31; i++) regNumber = regNumber * 10 + (reg[i] - '0');
+		regNumber = static_cast<int>(min(strtoul(reg.c_str(), nullptr, 10), 32UL));
 	}
-	else if (names.count(reg)) {
-		regNumber = names.at(reg);
+	else {
+		auto match = names.find(reg);
+		if (match != names.end()) regNumber = match->second;
 	}
 
 	if (regNumber < 0 || regNumber > 31) throw invalid_argument("invalid register '" + text + "'");
