@@ -255,6 +255,7 @@ def main():
     cases = [
         ("example", EXAMPLE_ASM, EXAMPLE_BIN, EXAMPLE_HEX),
         ("byte_order_mark", "\ufeff" + EXAMPLE_ASM, EXAMPLE_BIN, EXAMPLE_HEX),
+        ("cr_only", EXAMPLE_ASM.replace("\n", " # comment\r"), EXAMPLE_BIN, EXAMPLE_HEX),
         ("sample", *((SRC / f"sample.{suffix}").read_text() for suffix in ("asm", "bin", "hex"))),
         NEGATIVE_CASE,
         LIMITS_CASE,

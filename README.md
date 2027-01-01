@@ -81,7 +81,7 @@ The assembler works in two passes and stops at the first error:
 ## Supported syntax
 
 - Comments start with `#` and run to the end of the line: `jr $ra # return`.
-- Blank lines, indentation, tabs and spaces around operands are ignored, and CRLF line endings are accepted.
+- Blank lines, indentation, tabs and spaces around operands are ignored. LF, CRLF and CR line endings are accepted, as is a UTF-8 byte-order mark.
 - A label is a name followed by `:`. It can stand on its own line, come before an instruction (`L1: add $t0, $s1, $s2`), or share a line with another label (`A: B:`). A name starts with a letter, `_` or `.`, and can contain letters, digits, `_`, `.` and `$`. Each label is defined once.
 - Separate operands with commas. Spaces around commas and inside `offset(base)` are optional.
 - Registers are written `$name` or `$number` (`$0` to `$31`), in lower case. See the [registers](#registers) table.
@@ -174,5 +174,4 @@ All 32 registers can be written by number (`$0` to `$31`) or by name.
 These are current behaviours, confirmed by running the program.
 
 - **The project name ends at the first space.** Entering `my prog` reads `my.asm` and writes `my.bin` and `my.hex`.
-- **CR-only line endings are read as one line.** A `#` comment then drops the rest of the file without an error. For example, `jr $ra # c`, CR, `jr $ra`, CR assembles to the single word `03e00008` with status 0.
 - **A directory named `<name>.asm` is assembled as an empty file.** The program exits with status 0 and writes an empty `.bin` and a `.hex` that contains only the `v2.0 raw` header.

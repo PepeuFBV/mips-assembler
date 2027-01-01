@@ -32,6 +32,16 @@ int main() {
         return 1;
     }
 
+    string source; // CR and CRLF line endings become LF
+    char character;
+    while (file.get(character)) {
+        if (character == '\r') {
+            if (file.peek() == '\n') continue;
+            character = '\n';
+        }
+        source += character;
+    }
+    istringstream lines(source);
     string currentLine;
     unordered_map<string, int> labels; // maps each label to its instruction index
     vector<Instruction> instructions;
@@ -41,7 +51,7 @@ int main() {
     hex << "v2.0 raw" << '\n';
 
     try {
-        while (getline(file, currentLine)) { // first pass: strip comments and blanks, collect labels
+        while (getline(lines, currentLine)) { // first pass: strip comments and blanks, collect labels
             lineNumber++;
             if (lineNumber == 1 && currentLine.rfind("\xEF\xBB\xBF", 0) == 0) currentLine.erase(0, 3); // UTF-8 BOM
 
