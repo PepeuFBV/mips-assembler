@@ -7,240 +7,240 @@
 
 using namespace std;
 
-vector<string> RRL(string linha, unordered_map<string, int> labels, int nLinha) {
+vector<string> RRL(string line, unordered_map<string, int> labels, int lineNumber) {
 	string r1, r2, label;
 
-	size_t indiceInicio = linha.find('$'); // find the '$'
-	size_t indiceFim = linha.find(','); // find the ','
-	r1 = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$'); // find the '$'
+	size_t endIndex = line.find(','); // find the ','
+	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalParaBin(stoi(r1), 5); // numeric register to binary
+		r1 = decimalToBinary(stoi(r1), 5); // numeric register to binary
 	}
 	else {
-		r1 = registradorParaBin(r1, 5); // named register to binary
+		r1 = registerToBinary(r1, 5); // named register to binary
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); // drop what was already parsed
+	line = line.substr(endIndex + 1, line.length()); // drop what was already parsed
 
-	indiceInicio = linha.find('$'); // find the '$'
-	indiceFim = linha.find(','); // find the ','
-	r2 = linha.substr(indiceInicio + 1, indiceFim - 2);
+	startIndex = line.find('$'); // find the '$'
+	endIndex = line.find(','); // find the ','
+	r2 = line.substr(startIndex + 1, endIndex - 2);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalParaBin(stoi(r2), 5); // numeric register to binary
+		r2 = decimalToBinary(stoi(r2), 5); // numeric register to binary
 	}
 	else {
-		r2 = registradorParaBin(r2, 5); // named register to binary
+		r2 = registerToBinary(r2, 5); // named register to binary
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); // drop what was already parsed
+	line = line.substr(endIndex + 1, line.length()); // drop what was already parsed
 
-	indiceInicio = linha.find(' '); // find the ' '
-	label = linha.substr(indiceInicio + 1, linha.length());
-	string enderecoLabel = decimalParaBin((labels[label] - 1) - nLinha, 16); // label offset as 16 bits
+	startIndex = line.find(' '); // find the ' '
+	label = line.substr(startIndex + 1, line.length());
+	string labelAddress = decimalToBinary((labels[label] - 1) - lineNumber, 16); // label offset as 16 bits
 
-	vector<string> registradores = { r1, r2, enderecoLabel }; // register and label bits
-	return registradores;
+	vector<string> fields = { r1, r2, labelAddress }; // register and label bits
+	return fields;
 }
 
-vector<string> RRR(string linha) { // needs checking
+vector<string> RRR(string line) { // needs checking
 	string r1, r2, r3;
 
-	size_t indiceInicio = linha.find('$'); // find the '$'
-	size_t indiceFim = linha.find(','); // find the ','
-	r1 = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$'); // find the '$'
+	size_t endIndex = line.find(','); // find the ','
+	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalParaBin(stoi(r1), 5); // numeric register to binary
+		r1 = decimalToBinary(stoi(r1), 5); // numeric register to binary
 	}
 	else {
-		r1 = registradorParaBin(r1, 5); // named register to binary
+		r1 = registerToBinary(r1, 5); // named register to binary
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); // drop what was already parsed
+	line = line.substr(endIndex + 1, line.length()); // drop what was already parsed
 
-	indiceInicio = linha.find('$'); // find the '$'
-	indiceFim = linha.find(','); // find the ','
-	r2 = linha.substr(indiceInicio + 1, indiceFim - 2);
+	startIndex = line.find('$'); // find the '$'
+	endIndex = line.find(','); // find the ','
+	r2 = line.substr(startIndex + 1, endIndex - 2);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalParaBin(stoi(r2), 5); // numeric register to binary
+		r2 = decimalToBinary(stoi(r2), 5); // numeric register to binary
 	}
 	else {
-		r2 = registradorParaBin(r2, 5); // named register to binary
+		r2 = registerToBinary(r2, 5); // named register to binary
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); // drop what was already parsed
+	line = line.substr(endIndex + 1, line.length()); // drop what was already parsed
 
-	indiceInicio = linha.find('$'); // find the '$'
-	indiceFim = linha.find(','); // find the ','
-	r3 = linha.substr(indiceInicio + 1, indiceFim - 2);
+	startIndex = line.find('$'); // find the '$'
+	endIndex = line.find(','); // find the ','
+	r3 = line.substr(startIndex + 1, endIndex - 2);
 	if (r3[0] >= '0' && r3[0] <= '9') {
-		r3 = decimalParaBin(stoi(r3), 5); // numeric register to binary
+		r3 = decimalToBinary(stoi(r3), 5); // numeric register to binary
 	}
 	else {
-		r3 = registradorParaBin(r3, 5); // named register to binary
+		r3 = registerToBinary(r3, 5); // named register to binary
 	}
 
-	vector<string> registradores = { r1, r2, r3 }; // register bits
-	return registradores;
+	vector<string> fields = { r1, r2, r3 }; // register bits
+	return fields;
 }
 
-vector<string> RRI(string linha, bool isRfamily) {
-	string r1, r2, imediato;
+vector<string> RRI(string line, bool isRfamily) {
+	string r1, r2, immediate;
 
-	size_t indiceInicio = linha.find('$'); // find the '$'
-	size_t indiceFim = linha.find(','); // find the ','
-	r1 = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$'); // find the '$'
+	size_t endIndex = line.find(','); // find the ','
+	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalParaBin(stoi(r1), 5); // numeric register to binary
+		r1 = decimalToBinary(stoi(r1), 5); // numeric register to binary
 	}
 	else {
-		r1 = registradorParaBin(r1, 5); // named register to binary
+		r1 = registerToBinary(r1, 5); // named register to binary
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); // drop what was already parsed
+	line = line.substr(endIndex + 1, line.length()); // drop what was already parsed
 
-	indiceInicio = linha.find('$'); // find the '$'
-	indiceFim = linha.find(','); // find the ','
-	r2 = linha.substr(indiceInicio + 1, indiceFim - 2);
+	startIndex = line.find('$'); // find the '$'
+	endIndex = line.find(','); // find the ','
+	r2 = line.substr(startIndex + 1, endIndex - 2);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalParaBin(stoi(r2), 5); // numeric register to binary
+		r2 = decimalToBinary(stoi(r2), 5); // numeric register to binary
 	}
 	else {
-		r2 = registradorParaBin(r2, 5); // named register to binary
+		r2 = registerToBinary(r2, 5); // named register to binary
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); // drop what was already parsed
+	line = line.substr(endIndex + 1, line.length()); // drop what was already parsed
 
-	indiceInicio = linha.find(' '); // find the ' '
-	imediato = linha.substr(indiceInicio + 1, linha.length());
+	startIndex = line.find(' '); // find the ' '
+	immediate = line.substr(startIndex + 1, line.length());
 
-	if (isRfamily) imediato = decimalParaBin(stoi(imediato), 5); // decimal immediate to binary
-	else imediato = decimalParaBin(stoi(imediato), 16); // decimal immediate to binary
+	if (isRfamily) immediate = decimalToBinary(stoi(immediate), 5); // decimal immediate to binary
+	else immediate = decimalToBinary(stoi(immediate), 16); // decimal immediate to binary
 
-	vector<string> registradores = { r1, r2, imediato }; // register and immediate bits
-	return registradores;
+	vector<string> fields = { r1, r2, immediate }; // register and immediate bits
+	return fields;
 }
 
-vector<string> R(string linha) {
+vector<string> R(string line) {
 	string r;
 
-	size_t indiceInicio = linha.find('$'); // find the '$'
-	size_t indiceFim = linha.find(','); // find the ','
-	r = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$'); // find the '$'
+	size_t endIndex = line.find(','); // find the ','
+	r = line.substr(startIndex + 1, endIndex - 1);
 	if (r[0] >= '0' && r[0] <= '9') {
-		r = decimalParaBin(stoi(r), 5); // numeric register to binary
+		r = decimalToBinary(stoi(r), 5); // numeric register to binary
 	}
 	else {
-		r = registradorParaBin(r, 5); // named register to binary
+		r = registerToBinary(r, 5); // named register to binary
 	}
 
-	vector<string> registradores = { r }; // register bits
-	return registradores;
+	vector<string> fields = { r }; // register bits
+	return fields;
 }
 
-vector<string> RR(string linha) {
+vector<string> RR(string line) {
 	string r1, r2;
 
-	size_t indiceInicio = linha.find('$'); // find the '$'
-	size_t indiceFim = linha.find(','); // find the ','
-	r1 = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$'); // find the '$'
+	size_t endIndex = line.find(','); // find the ','
+	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalParaBin(stoi(r1), 5); // numeric register to binary
+		r1 = decimalToBinary(stoi(r1), 5); // numeric register to binary
 	}
 	else {
-		r1 = registradorParaBin(r1, 5); // named register to binary
+		r1 = registerToBinary(r1, 5); // named register to binary
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); // drop what was already parsed
+	line = line.substr(endIndex + 1, line.length()); // drop what was already parsed
 
-	indiceInicio = linha.find('$'); // find the '$'
-	indiceFim = linha.find(','); // find the ','
-	r2 = linha.substr(indiceInicio + 1, indiceFim - 2);
+	startIndex = line.find('$'); // find the '$'
+	endIndex = line.find(','); // find the ','
+	r2 = line.substr(startIndex + 1, endIndex - 2);
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalParaBin(stoi(r2), 5); // numeric register to binary
+		r2 = decimalToBinary(stoi(r2), 5); // numeric register to binary
 	}
 	else {
-		r2 = registradorParaBin(r2, 5); // named register to binary
+		r2 = registerToBinary(r2, 5); // named register to binary
 	}
 
-	vector<string> registradores = { r1, r2 }; // register bits
-	return registradores;
+	vector<string> fields = { r1, r2 }; // register bits
+	return fields;
 }
 
-vector<string> RI(string linha) {
-	string r, imediato;
+vector<string> RI(string line) {
+	string r, immediate;
 
-	size_t indiceInicio = linha.find('$'); // find the '$'
-	size_t indiceFim = linha.find(','); // find the ','
-	r = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$'); // find the '$'
+	size_t endIndex = line.find(','); // find the ','
+	r = line.substr(startIndex + 1, endIndex - 1);
 	if (r[0] >= '0' && r[0] <= '9') {
-		r = decimalParaBin(stoi(r), 5); // numeric register to binary
+		r = decimalToBinary(stoi(r), 5); // numeric register to binary
 	}
 	else {
-		r = registradorParaBin(r, 5); // named register to binary
+		r = registerToBinary(r, 5); // named register to binary
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); // drop what was already parsed
+	line = line.substr(endIndex + 1, line.length()); // drop what was already parsed
 
-	indiceInicio = linha.find(' '); // find the ' '
-	imediato = linha.substr(indiceInicio + 1, linha.length());
-	imediato = decimalParaBin(stoi(imediato), 16); // decimal immediate to binary
+	startIndex = line.find(' '); // find the ' '
+	immediate = line.substr(startIndex + 1, line.length());
+	immediate = decimalToBinary(stoi(immediate), 16); // decimal immediate to binary
 
-	vector<string> registradores = { r, imediato }; // register and immediate bits
-	return registradores;
+	vector<string> fields = { r, immediate }; // register and immediate bits
+	return fields;
 }
 
-vector<string> I(string linha) {
-	vector<string> registradores = { decimalParaBin(stoi(linha), 26) }; // immediate bits
-	return registradores;
+vector<string> I(string line) {
+	vector<string> fields = { decimalToBinary(stoi(line), 26) }; // immediate bits
+	return fields;
 }
 
-vector<string> RMI(string linha) { // used by lw and sw
-	string r1, r2, multiplier;
+vector<string> RMI(string line) { // used by lw and sw
+	string r1, r2, offset;
 
-	size_t indiceInicio = linha.find('$'); // find the '$'
-	size_t indiceFim = linha.find(','); // find the ','
-	r1 = linha.substr(indiceInicio + 1, indiceFim - 1);
+	size_t startIndex = line.find('$'); // find the '$'
+	size_t endIndex = line.find(','); // find the ','
+	r1 = line.substr(startIndex + 1, endIndex - 1);
 	if (r1[0] >= '0' && r1[0] <= '9') {
-		r1 = decimalParaBin(stoi(r1), 5); // numeric register to binary
+		r1 = decimalToBinary(stoi(r1), 5); // numeric register to binary
 	}
 	else {
-		r1 = registradorParaBin(r1, 5); // named register to binary
+		r1 = registerToBinary(r1, 5); // named register to binary
 	}
 
-	linha = linha.substr(indiceFim + 1, linha.length()); // drop what was already parsed
+	line = line.substr(endIndex + 1, line.length()); // drop what was already parsed
 
 	// remove all spaces
-	linha.erase(remove(linha.begin(), linha.end(), ' '), linha.end());
+	line.erase(remove(line.begin(), line.end(), ' '), line.end());
 	
-	indiceFim = linha.find('(');
-	multiplier = linha.substr(0, indiceFim);
+	endIndex = line.find('(');
+	offset = line.substr(0, endIndex);
 
-	multiplier = decimalParaBin(stoi(multiplier), 16); // decimal offset to binary
+	offset = decimalToBinary(stoi(offset), 16); // decimal offset to binary
 
-	size_t inicioMultiplier = linha.find('(') + 1; // find the '('
-	size_t fimMultiplier = linha.find(')'); // find the ')'
-	r2 = linha.substr(inicioMultiplier, fimMultiplier - inicioMultiplier); // register inside the parentheses
+	size_t registerStart = line.find('(') + 1; // find the '('
+	size_t registerEnd = line.find(')'); // find the ')'
+	r2 = line.substr(registerStart, registerEnd - registerStart); // register inside the parentheses
 	r2 = r2.erase(0, 1); // drop the '$'
 	if (r2[0] >= '0' && r2[0] <= '9') {
-		r2 = decimalParaBin(stoi(r2), 5); // numeric register to binary
+		r2 = decimalToBinary(stoi(r2), 5); // numeric register to binary
 	}
 	else {
-		r2 = registradorParaBin(r2, 5); // named register to binary
+		r2 = registerToBinary(r2, 5); // named register to binary
 	}
 
-	vector<string> registradores = { r1, r2, multiplier }; // register and immediate bits
-	return registradores;
+	vector<string> fields = { r1, r2, offset }; // register and immediate bits
+	return fields;
 }
 
-vector<string> L(string linha, unordered_map<string, int> labels, int nLinha) {
+vector<string> L(string line, unordered_map<string, int> labels, int lineNumber) {
 	string label;
 	
-	label = linha.substr(0, linha.length()); // the label
+	label = line.substr(0, line.length()); // the label
 
 	// OR-ing with the base address does not work on strings
-	string enderecoLabel = decimalParaBin(labels[label] - 1, 26); // label address as 26 bits
-	enderecoLabel[5] = '1'; // set the bit for the 0x00400000 base address
+	string labelAddress = decimalToBinary(labels[label] - 1, 26); // label address as 26 bits
+	labelAddress[5] = '1'; // set the bit for the 0x00400000 base address
 
-	vector<string> registradores = { enderecoLabel }; // label bits
-	return registradores;
+	vector<string> fields = { labelAddress }; // label bits
+	return fields;
 }

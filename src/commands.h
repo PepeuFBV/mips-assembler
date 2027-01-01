@@ -4,4 +4,4 @@
 
 using namespace std;
 
-string comandoAtual(string linhaSemComando, string comando, unordered_map<string, int> labels, int nLinha);
+string assembleInstruction(string operands, string mnemonic, unordered_map<string, int> labels, int lineNumber);

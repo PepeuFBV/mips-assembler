@@ -6,20 +6,20 @@
 
 using namespace std;
 
-string comandoAtual(string linhaSemComando, string comando, unordered_map<string, int> labels, int nLinha) {
-    string binario; bool usesLabel;
+string assembleInstruction(string operands, string mnemonic, unordered_map<string, int> labels, int lineNumber) {
+    string binary; bool usesLabel;
 
-    if (comando.compare("beq") == 0 || comando.compare("bne") == 0 || comando.compare("j") == 0 || comando.compare("jal") == 0) {
+    if (mnemonic.compare("beq") == 0 || mnemonic.compare("bne") == 0 || mnemonic.compare("j") == 0 || mnemonic.compare("jal") == 0) {
         usesLabel = true;
     }
     else {
         usesLabel = false;
     }
 
-    unordered_map<string, ptrFunc> func = declarandoMaps();
-    unordered_map<string, ptrFuncComLabel> funcComLabel = declarandoMaps2();
-    if (!usesLabel) binario = func[comando](linhaSemComando);
-    else binario = funcComLabel[comando](linhaSemComando, labels, nLinha);
+    unordered_map<string, InstructionFn> func = createInstructionMap();
+    unordered_map<string, LabelInstructionFn> labelFunc = createBranchJumpMap();
+    if (!usesLabel) binary = func[mnemonic](operands);
+    else binary = labelFunc[mnemonic](operands, labels, lineNumber);
 
-    return binario;
+    return binary;
 }

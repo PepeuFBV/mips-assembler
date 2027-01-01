@@ -9,27 +9,27 @@ using namespace std;
 
 int main() {
 
-    string operacao;
+    string operation;
     cout << "Enter the project name: ";
-    string nomeProjeto;
-    cin >> nomeProjeto;
-    ifstream file(nomeProjeto + ".asm");
+    string projectName;
+    cin >> projectName;
+    ifstream file(projectName + ".asm");
     if (!file.is_open() && !file.bad()) {
         cerr << "Error: could not open file\n"; // report the error
         return 1;
     }
 
-    string linhaAtual;
+    string line;
     unordered_map<string, int> labels; // maps each label to its line number
-    int nLinha = 0;
+    int lineNumber = 0;
 
-    while (getline(file, linhaAtual)) { // read line by line
-        nLinha++;
+    while (getline(file, line)) { // read line by line
+        lineNumber++;
 
-        size_t indice = linhaAtual.find(':'); // find the ':'
-        if (indice != string::npos) { // only lines with ':' have a label
-            string label = linhaAtual.substr(0, indice); // the label is everything before ':'
-            labels[label] = nLinha; // store the line number, later turned into an address
+        size_t position = line.find(':'); // find the ':'
+        if (position != string::npos) { // only lines with ':' have a label
+            string label = line.substr(0, position); // the label is everything before ':'
+            labels[label] = lineNumber; // store the line number, later turned into an address
         }
 
     }
@@ -37,54 +37,54 @@ int main() {
     file.close(); // first pass done: labels collected
 
     // create the output files
-    ofstream bin(nomeProjeto + ".bin"); // binary text output, named after the project
-    ofstream hex(nomeProjeto + ".hex"); // hexadecimal output, named after the project
+    ofstream bin(projectName + ".bin"); // binary text output, named after the project
+    ofstream hex(projectName + ".hex"); // hexadecimal output, named after the project
     hex << "v2.0 raw" << '\n';
 
 
-    file.open(nomeProjeto + ".asm"); // second pass: assemble each line
+    file.open(projectName + ".asm"); // second pass: assemble each line
     if (!file.is_open() && !file.bad()) {
         cerr << "Error: could not open file\n"; // report the error
         return 1;
     }
 
-    nLinha = 0;
-    while (getline(file, linhaAtual)) { // read line by line
+    lineNumber = 0;
+    while (getline(file, line)) { // read line by line
 
-        size_t indice = linhaAtual.find(':'); // find the ':'
-        if (indice != string::npos) { // only lines with ':' have a label
+        size_t position = line.find(':'); // find the ':'
+        if (position != string::npos) { // only lines with ':' have a label
             // remove the label from the line
-            linhaAtual = linhaAtual.erase(0, indice+1);
+            line = line.erase(0, position+1);
         }
         
 
-        while (linhaAtual.find('\t') != string::npos) { // while the line has a tab
-			linhaAtual.erase(linhaAtual.find('\t'), 1); // remove the tab
+        while (line.find('\t') != string::npos) { // while the line has a tab
+			line.erase(line.find('\t'), 1); // remove the tab
 		}
-        while (linhaAtual[0] == ' ') { // while the line starts with a space
-            linhaAtual.erase(0, 1); // remove the leading space
+        while (line[0] == ' ') { // while the line starts with a space
+            line.erase(0, 1); // remove the leading space
         }
 
 
-        indice = linhaAtual.find(' '); // the line is now "mnemonic reg1, reg2, ..."
-        string comando = linhaAtual.substr(0, indice); // the mnemonic
-        string linhaSemComando = linhaAtual.substr(indice + 1, linhaAtual.length()); // everything after the mnemonic
+        position = line.find(' '); // the line is now "mnemonic reg1, reg2, ..."
+        string mnemonic = line.substr(0, position); // the mnemonic
+        string operands = line.substr(position + 1, line.length()); // everything after the mnemonic
   
         
         // encode the instruction
-        string binario, hexadecimal;
-        binario = comandoAtual(linhaSemComando, comando, labels, nLinha);
-        hexadecimal = binarioParaHexadecimal(binario);
+        string binary, hexadecimal;
+        binary = assembleInstruction(operands, mnemonic, labels, lineNumber);
+        hexadecimal = binaryToHex(binary);
 
-        bin << binario << '\n';
+        bin << binary << '\n';
         hex << hexadecimal;
-        if ((nLinha+1) % 4 == 0) hex << endl;// four instructions per line in the hex file
+        if ((lineNumber+1) % 4 == 0) hex << endl;// four instructions per line in the hex file
         else hex << " ";       
         
-        nLinha++;
+        lineNumber++;
     }
 
-    cout << "Files " << nomeProjeto << ".bin and " << nomeProjeto << ".hex created successfully!\n";
+    cout << "Files " << projectName << ".bin and " << projectName << ".hex created successfully!\n";
     file.close();
     bin.close();
     hex.close();

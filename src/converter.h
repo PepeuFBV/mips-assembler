@@ -2,6 +2,6 @@
 
 using namespace std;
 
-string decimalParaBin(int decimal, int tam);
-string registradorParaBin(string registrador, int tam);
-string binarioParaHexadecimal(string binario);
+string decimalToBinary(int number, int bitWidth);
+string registerToBinary(string reg, int bitWidth);
+string binaryToHex(string binary);
