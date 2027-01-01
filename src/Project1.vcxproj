@@ -138,7 +138,7 @@
     <ClCompile Include="Registers.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="entrada.asm" />
+    <None Include="sample.asm" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Commands.h" />
