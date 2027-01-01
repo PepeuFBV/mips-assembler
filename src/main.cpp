@@ -7,6 +7,7 @@
 #include <vector>
 #include "commands.h"
 #include "converter.h"
+#include "registers.h"
 
 using namespace std;
 
@@ -16,8 +17,7 @@ struct Instruction {
 };
 
 bool isValidLabel(const string& label) {
-    const string first = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_.";
-    return !label.empty() && first.find(label[0]) != string::npos && label.find_first_not_of(first + "0123456789$") == string::npos;
+    return !label.empty() && !isNumericTarget(label) && label.find_first_of(string(WHITESPACE) + ",") == string::npos;
 }
 
 int main() {

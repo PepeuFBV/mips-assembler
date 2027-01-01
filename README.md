@@ -82,7 +82,7 @@ The assembler works in two passes and stops at the first error:
 
 - Comments start with `#` and run to the end of the line: `jr $ra # return`.
 - Blank lines, indentation, tabs and spaces around operands are ignored. LF, CRLF and CR line endings are accepted, as is a UTF-8 byte-order mark.
-- A label is a name followed by `:`. It can stand on its own line, come before an instruction (`L1: add $t0, $s1, $s2`), or share a line with another label (`A: B:`). A name starts with a letter, `_` or `.`, and can contain letters, digits, `_`, `.` and `$`. Each label is defined once.
+- A label is a name followed by `:`. It can stand on its own line, come before an instruction (`L1: add $t0, $s1, $s2`), or share a line with another label (`A: B:`). A name cannot be empty, contain spaces or commas, or start like a number (a digit, `+` or `-`). Names such as `loop-1` and `início` are valid. Each label is defined once.
 - Separate operands with commas. Spaces around commas and inside `offset(base)` are optional.
 - Registers are written `$name` or `$number` (`$0` to `$31`), in lower case. See the [registers](#registers) table.
 - Immediates and offsets are decimal numbers, and negative values are written with a minus sign: `addi $t0, $t1, -1`. `lw` and `sw` take an offset and a base register: `lw $t0, 4($t1)`. Other number forms, such as `0xFF` or `10abc`, print `Error: invalid number '...'`.

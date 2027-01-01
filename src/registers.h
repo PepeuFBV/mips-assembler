@@ -7,6 +7,7 @@
 
 using namespace std;
 
+bool isNumericTarget(const string& target);
 vector<string> RRL(string line, unordered_map<string, int> labels, int instructionIndex);
 vector<string> RRR(string line);
 vector<string> RRI(string line, bool isRfamily, bool isUnsigned = false);
