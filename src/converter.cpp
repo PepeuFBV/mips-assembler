@@ -24,8 +24,7 @@ string decimalToBinary(int number, int bitWidth) {
 
 void checkRange(long long value, int min, int max) {
 	if (value < min || value > max) {
-		cerr << "Error: value out of range (" << min << " to " << max << ")!\n";
-		exit(1);
+		throw invalid_argument("value out of range (" + to_string(min) + " to " + to_string(max) + ")");
 	}
 }
 

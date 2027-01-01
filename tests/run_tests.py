@@ -92,6 +92,11 @@ B: beq $sp, $sp, B
 
 TRAILING_SPACE_CASE = case("trailing_space", "jr $ra  \nadd $t0, $s1, $s2 \r\n", ["03e00008", "02324020"])
 
+# Each entry is (name, source, message after "Error: ", source line)
+LINE_ERRORS = [
+    ("line_of_range_error", "jr $ra\naddi $t0, $t1, 32768\n", "value out of range (-32768 to 32767)", 2),
+]
+
 INVALID_REGISTER = [
     ("number_32", "jr $32\n"),
     ("number_negative", "jr $-1\n"),
@@ -190,6 +195,8 @@ def main():
     results = [run_case(binary, *case) for case in cases]
     results += [run_error_case(binary, *error_case, "Error: value out of range") for error_case in OUT_OF_RANGE]
     results += [run_error_case(binary, *error_case, "Error: invalid register") for error_case in INVALID_REGISTER]
+    results += [run_error_case(binary, name, source, f"Error: {message} on line {line}\n")
+                for name, source, message, line in LINE_ERRORS]
     print(f"{len(results)} run, {results.count(False)} failed")
     sys.exit(0 if all(results) else 1)
 

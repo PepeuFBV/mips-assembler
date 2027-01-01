@@ -75,7 +75,7 @@ int main() {
             binary = assembleInstruction(operands, mnemonic, labels, lineNumber);
         }
         catch (const invalid_argument& error) {
-            cerr << "Error: " << error.what() << '\n';
+            cerr << "Error: " << error.what() << " on line " << lineNumber + 1 << '\n';
             return 1;
         }
         hexadecimal = binaryToHex(binary);
