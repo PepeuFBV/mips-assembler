@@ -1,11 +1,12 @@
 # Assembler
-An assembler for MIPS, written in C++. It reads a `.asm` file with labels, instructions and registers, and translates it into a binary file and a hexadecimal file for use in a Logisim project.
 
-Only the instructions listed in [docs/SPEC.md](docs/SPEC.md) are supported.
+An assembler for MIPS, written in C++. It reads a `.asm` file with labels, instructions and registers, and writes two files: `<name>.bin`, one 32-bit binary word per line, and `<name>.hex`, the same words in the `v2.0 raw` format that Logisim reads for memory contents.
+
+It supports the 31 instructions listed [below](#instructions). [docs/SPEC.md](docs/SPEC.md) summarises what the assignment requires. This README describes what the program does today, including its [known limitations](#known-limitations).
 
 ## Build and test
 
-Requires CMake 3.20+, a C++17 compiler and Python 3. The `.devcontainer/` folder provides these tools.
+Requires CMake 3.20+, a C++17 compiler and Python 3. The `.devcontainer/` folder provides a C++ development environment.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -13,14 +14,164 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-The test step runs `tests/run_tests.py` against the built binary. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
-
-Run it from the folder that contains `<name>.asm`. It asks for the project name without the extension and writes `<name>.bin` and `<name>.hex` there.
+The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage) and `src/sample.asm`, and compares the `.bin` and `.hex` files with the expected output. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
 
 Visual Studio can open this folder directly as a CMake project. A program started from Visual Studio runs in its build output folder, so copy the `.asm` file there or run the program from a terminal.
 
----
-### Group:
+## Usage
 
-- Pedro Figueira
-- Erick Patrick
+Run the program from the folder that holds the source file. It asks for the project name, without the `.asm` extension, reads `<name>.asm` from the current folder, and writes `<name>.bin` and `<name>.hex` there.
+
+For example, save this as `demo.asm`:
+
+```asm
+L1: add $t0, $s1, $s2
+L2: addi $t1, $s3, 7
+    beq $t0, $t1, L1
+    j L2
+```
+
+Then run the binary from that folder:
+
+```text
+$ /path/to/mips-assembler/build/mips-assembler
+Enter the project name: demo
+Files demo.bin and demo.hex created successfully!
+```
+
+`demo.hex` contains:
+
+```text
+v2.0 raw
+02324020 22690007 1109fffd 08100001
+```
+
+`demo.bin` contains:
+
+```text
+00000010001100100100000000100000
+00100010011010010000000000000111
+00010001000010011111111111111101
+00001000000100000000000000000001
+```
+
+If `<name>.asm` does not exist, the program prints `Error: could not open file` and exits with status 1.
+
+## Loading the .hex file into Logisim
+
+The `.hex` file uses the `v2.0 raw` format that Logisim reads for memory contents. Each instruction is one 32-bit word, so set the ROM or RAM component's data bit width to 32 and load the `.hex` file as its contents.
+
+## Architecture
+
+The source is in `src/`:
+
+- `main.cpp` asks for the project name, runs both passes, and writes the `.bin` and `.hex` files.
+- `commands.cpp` picks the function for each mnemonic. `beq`, `bne`, `j` and `jal` also receive the label table.
+- `instructions.cpp` has one function per instruction that builds its 32-bit word from the fields.
+- `registers.cpp` splits the operand text and converts each register and immediate to binary.
+- `converter.cpp` converts decimal numbers and register names to binary, and binary to hex.
+
+The assembler works in two passes over the file:
+
+1. **Pass 1** records every label, the text before a `:` on a line, with its line number.
+2. **Pass 2** reads the file again. For each line it removes the label, tabs and leading spaces, splits the mnemonic from its operands, builds the instruction word, and writes it to the `.bin` file and the `.hex` file.
+
+Both passes count every line, so each line must hold one instruction (optionally after a label).
+
+## Supported syntax
+
+- A label is a name followed by `:` at the start of a line, before its instruction: `L1: add $t0, $s1, $s2`. A label on a line of its own is not supported (see [known limitations](#known-limitations)).
+- Separate operands with commas and put a space after each comma.
+- Registers are written `$name` or `$number` (`$0` to `$31`). See the [registers](#registers) table.
+- Immediates are decimal numbers. `lw` and `sw` take an offset and a base register: `lw $t0, 4($t1)`.
+- `beq`, `bne`, `j` and `jal` take a label name as their target.
+- The program starts at address `0x00400000`. Instruction `n`, counting from 0, is at `0x00400000 + 4n`.
+- Comments and assembler directives such as `.text` are not supported.
+
+## Instructions
+
+Field layouts follow the MIPS formats: R is op, rs, rt, rd, shamt, funct; I is op, rs, rt, immediate; J is op, address.
+
+### R format
+
+| Instruction | Syntax |
+|---|---|
+| `sll` | `sll rd, rt, shamt` |
+| `srl` | `srl rd, rt, shamt` |
+| `jr` | `jr rs` |
+| `mfhi` | `mfhi rd` |
+| `mflo` | `mflo rd` |
+| `mult` | `mult rs, rt` |
+| `multu` | `multu rs, rt` |
+| `div` | `div rs, rt` |
+| `divu` | `divu rs, rt` |
+| `add` | `add rd, rs, rt` |
+| `addu` | `addu rd, rs, rt` |
+| `sub` | `sub rd, rs, rt` |
+| `subu` | `subu rd, rs, rt` |
+| `and` | `and rd, rs, rt` |
+| `or` | `or rd, rs, rt` |
+| `slt` | `slt rd, rs, rt` |
+| `sltu` | `sltu rd, rs, rt` |
+| `mul` | `mul rd, rs, rt` |
+
+### I format
+
+| Instruction | Syntax |
+|---|---|
+| `beq` | `beq rs, rt, label` |
+| `bne` | `bne rs, rt, label` |
+| `addi` | `addi rt, rs, imm` |
+| `addiu` | `addiu rt, rs, imm` |
+| `slti` | `slti rt, rs, imm` |
+| `sltiu` | `sltiu rt, rs, imm` |
+| `andi` | `andi rt, rs, imm` |
+| `ori` | `ori rt, rs, imm` |
+| `lui` | `lui rt, imm` |
+| `lw` | `lw rt, offset(rs)` |
+| `sw` | `sw rt, offset(rs)` |
+
+### J format
+
+| Instruction | Syntax |
+|---|---|
+| `j` | `j label` |
+| `jal` | `jal label` |
+
+## Registers
+
+All 32 registers can be written by number (`$0` to `$31`) or by name.
+
+| Number | Names |
+|---|---|
+| 0 | `$zero` |
+| 1 | `$at` |
+| 2-3 | `$v0`-`$v1` |
+| 4-7 | `$a0`-`$a3` |
+| 8-15 | `$t0`-`$t7` |
+| 16-23 | `$s0`-`$s7` |
+| 24-25 | `$t8`-`$t9` |
+| 26-27 | `$k0`-`$k1` |
+| 28 | `$gp` |
+| 29 | `$sp` is not recognised yet, write `$29` |
+| 30 | `$fp` or `$s8` |
+| 31 | `$ra` |
+
+## Known limitations
+
+These are current behaviours, confirmed by running the program. None is fixed yet.
+
+- **Blank lines crash the program**, including a blank last line. It ends with a segmentation fault (status 139 on Linux) and leaves empty `.bin` and `.hex` files.
+- **`#` comments are not supported.** A line that starts with `#` crashes the program. A comment after the operands is read as part of the last operand. For example, `jr $ra # return` prints `Error: unknown register!`, and `j L1 # x` is encoded with the wrong target and no error.
+- **Tabs.** A tab between the mnemonic and its operands crashes the program. Tabs are removed rather than treated as spaces, so `add $t0,<tab>$s1, $s2` is read like a missing space after the comma.
+- **A label on a line of its own crashes the program**, as in `L1:` followed by an instruction on the next line.
+- **Labels must start at column 0.** With leading spaces, as in `  L1: add $t0, $s1, $s2`, a jump to `L1` is encoded with the wrong target and no error.
+- **Put a space after each comma.** `add $t0,$s1,$s2` is encoded wrongly instead of as `02324020`, with no error. The wrong word differs between builds.
+- **`$sp` is not recognised.** `addi $sp, $sp, 4` produces an unpredictable word, which differs between builds, with no error. Write `$29` instead: `addi $29, $29, 4` gives `23bd0004`.
+- **Negative numbers are one too low.** `addi $t0, $t1, -1` is encoded as `2128fffe` (-2), and `lw $t0, -4($t1)` as `8d28fffb` (-5).
+- **Branch offsets are wrong for forward branches and for a branch to its own line.** In `beq $t0, $t1, L2`, `add $t0, $s1, $s2`, `L2: sub $t0, $s1, $s2`, the branch is encoded as `11090002`, but the offset should be 1 (`11090001`). `L1: beq $t0, $t1, L1` is encoded with offset 0 instead of -1. Backward branches are correct.
+- **Numeric targets and undefined labels are not reported.** Branch and jump targets are always looked up as label names, so `beq $t0, $t1, 3`, `j 1000` and a misspelled label are all encoded with a wrong target and no error.
+- **Hex immediates are read as 0.** `addi $t0, $t1, 0xFF` is encoded as `21280000` (immediate 0), with no error.
+- **An unknown register** prints `Error: unknown register!` and exits with status 0. It leaves empty `.bin` and `.hex` files.
+- **An unknown mnemonic crashes the program**, as in `foo $t0, $t1`, and leaves empty output files.
+- **Assembler directives crash the program**, as in `.text`.
