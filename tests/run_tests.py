@@ -228,6 +228,20 @@ def run_error_case(binary, name, source, message):
     return True
 
 
+def run_blocked_file_case(binary, name, suffix, message):
+    with tempfile.TemporaryDirectory() as tmp:
+        work = pathlib.Path(tmp)
+        (work / f"{name}.{suffix}").mkdir()
+        if suffix != "asm":
+            (work / f"{name}.asm").write_text(EXAMPLE_ASM)
+        result = subprocess.run([binary], input=f"{name}\n", cwd=work, capture_output=True, text=True, timeout=60)
+    if result.returncode != 1 or not result.stderr.startswith(message):
+        print(f"FAIL {name}: expected exit code 1 and '{message}', got {result.returncode}\n{result.stderr}")
+        return False
+    print(f"PASS {name}")
+    return True
+
+
 def run_case(binary, name, source, expected_bin, expected_hex):
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp)
@@ -276,6 +290,8 @@ def main():
     results += [run_error_case(binary, *error_case, "Error: invalid register") for error_case in INVALID_REGISTER]
     results += [run_error_case(binary, name, source, f"Error: {message} on line {line}\n")
                 for name, source, message, line in LINE_ERRORS]
+    results.append(run_blocked_file_case(binary, "source_is_directory", "asm", "Error: could not"))
+    results.append(run_blocked_file_case(binary, "output_is_directory", "hex", "Error: could not write"))
     print(f"{len(results)} run, {results.count(False)} failed")
     sys.exit(0 if all(results) else 1)
 

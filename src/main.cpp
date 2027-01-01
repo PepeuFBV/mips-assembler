@@ -41,6 +41,11 @@ int main() {
         }
         source += character;
     }
+    if (file.bad()) {
+        cerr << "Error: could not read file\n";
+        return 1;
+    }
+
     istringstream lines(source);
     string currentLine;
     unordered_map<string, int> labels; // maps each label to its instruction index
@@ -88,11 +93,16 @@ int main() {
         return 1;
     }
 
-    ofstream(projectName + ".bin") << bin.str();
-    ofstream(projectName + ".hex") << hex.str();
+    ofstream binFile(projectName + ".bin"), hexFile(projectName + ".hex");
+    binFile << bin.str();
+    hexFile << hex.str();
+    binFile.close();
+    hexFile.close();
+    if (!binFile || !hexFile) {
+        cerr << "Error: could not write output files\n";
+        return 1;
+    }
 
     cout << "Files " << projectName << ".bin and " << projectName << ".hex created successfully!\n";
-    file.close();
-
     return 0;
 }

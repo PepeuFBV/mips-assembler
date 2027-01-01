@@ -14,7 +14,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, branches forward, backward and to the same line, every register name and number, `$sp` included, comments, blank lines, tabs, CRLF line endings, memory operands, numeric branch and jump targets, and an empty file. The error cases check that invalid input exits with status 1, prints its error message with the line number and writes no output files. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
+The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, branches forward, backward and to the same line, every register name and number, `$sp` included, comments, blank lines, tabs, CRLF line endings, memory operands, numeric branch and jump targets, and an empty file. The error cases check that invalid input exits with status 1, prints its error message with the line number and writes no output files. Further cases check that a source that cannot be read and an output that cannot be written are reported. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
 
 Visual Studio can open this folder directly as a CMake project. A program started from Visual Studio runs in its build output folder, so copy the `.asm` file there or run the program from a terminal.
 
@@ -57,7 +57,7 @@ v2.0 raw
 
 If `<name>.asm` does not exist, the program prints `Error: could not open file` and exits with status 1. Any other error prints `Error: <message> on line N` and exits with status 1, where N counts every line of the file, blank and comment lines included.
 
-The output files are written only after every line has assembled. After an error, the program writes no files and leaves any from an earlier run unchanged.
+The output files are written only after every line has assembled. After an assembly error, the program writes no files and leaves any from an earlier run unchanged. If an output file cannot be written, it prints `Error: could not write output files` and exits with status 1.
 
 ## Loading the .hex file into Logisim
 
@@ -174,4 +174,3 @@ All 32 registers can be written by number (`$0` to `$31`) or by name.
 These are current behaviours, confirmed by running the program.
 
 - **The project name ends at the first space.** Entering `my prog` reads `my.asm` and writes `my.bin` and `my.hex`.
-- **A directory named `<name>.asm` is assembled as an empty file.** The program exits with status 0 and writes an empty `.bin` and a `.hex` that contains only the `v2.0 raw` header.
