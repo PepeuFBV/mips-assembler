@@ -37,7 +37,8 @@ vector<string> RRL(string line, unordered_map<string, int> labels, int lineNumbe
 
 	startIndex = line.find(' ');
 	label = line.substr(startIndex + 1, line.length());
-	string labelAddress = decimalToBinary((labels[label] - 1) - lineNumber, 16);
+	int offset = (labels[label] - 1) - (lineNumber + 1); // relative to PC + 4
+	string labelAddress = decimalToBinary(offset, 16);
 
 	vector<string> fields = { r1, r2, labelAddress };
 	return fields;

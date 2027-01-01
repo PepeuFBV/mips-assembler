@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cstdint>
 #include <cstdlib>
 #include <string>
 #include <map>
@@ -7,29 +8,13 @@
 using namespace std;
 
 string decimalToBinary(int number, int bitWidth) {
-	string binary;
-	
-	if (number >= 0) {
-		while (number > 0) {
-				binary = to_string(number % 2) + binary; 
-				number /= 2;
-		}
-		while (binary.length() < bitWidth) {
-			binary = "0" + binary;
-		}
+	uint32_t bits = static_cast<uint32_t>(number);
+	string binary(bitWidth, '0');
+
+	for (int i = 0; i < bitWidth; i++) {
+		if ((bits >> i) & 1u) binary[bitWidth - 1 - i] = '1';
 	}
-	else {
-		number = number * -1;
-		while (number > 0) {
-			if (number % 2 == 0) binary = "1" + binary;
-			else binary = "0" + binary;
-			number /= 2;
-		}
-		while (binary.length() < bitWidth) {
-			binary = "1" + binary;
-		}
-	}
-	
+
 	return binary;
 }
 

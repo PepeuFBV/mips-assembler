@@ -16,6 +16,31 @@ EXAMPLE_BIN = "".join(f"{int(word, 16):032b}\n" for word in EXAMPLE_WORDS)
 EXAMPLE_HEX = "v2.0 raw\n" + " ".join(EXAMPLE_WORDS) + "\n"
 
 
+def case(name, source, words):
+    expected_bin = "".join(f"{int(word, 16):032b}\n" for word in words)
+    expected_hex = "v2.0 raw\n" + "".join(" ".join(words[i:i + 4]) + "\n" for i in range(0, len(words), 4))
+    return name, source, expected_bin, expected_hex
+
+
+NEGATIVE_CASE = case("negative", """\
+addi $t0, $t1, -1
+addi $t0, $t1, -5
+lw $t0, -4($t1)
+sw $t0, -4($t1)
+""", ["2128ffff", "2128fffb", "8d28fffc", "ad28fffc"])
+
+BRANCH_CASE = case("branches", """\
+B: add $t0, $s1, $s2
+    beq $t0, $t1, F
+S: beq $t0, $t1, S
+    bne $t0, $t1, F
+F: bne $t0, $t1, B
+    beq $t0, $t1, N
+N: add $t0, $s1, $s2
+    bne $t0, $t1, N
+""", ["02324020", "11090002", "1109ffff", "15090000", "1509fffb", "11090000", "02324020", "1509fffe"])
+
+
 def run_case(binary, name, source, expected_bin, expected_hex):
     with tempfile.TemporaryDirectory() as tmp:
         work = pathlib.Path(tmp)
@@ -43,6 +68,8 @@ def main():
     cases = [
         ("example", EXAMPLE_ASM, EXAMPLE_BIN, EXAMPLE_HEX),
         ("sample", *((SRC / f"sample.{suffix}").read_text() for suffix in ("asm", "bin", "hex"))),
+        NEGATIVE_CASE,
+        BRANCH_CASE,
     ]
     results = [run_case(binary, *case) for case in cases]
     print(f"{len(results)} run, {results.count(False)} failed")
