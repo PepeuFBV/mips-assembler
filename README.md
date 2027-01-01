@@ -14,7 +14,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, branches forward, backward and to the same line, and every register name and number, `$sp` included. The script also checks that out-of-range values and invalid registers exit with status 1 and print their error message. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
+The test step runs `tests/run_tests.py` against the built binary. It assembles the [usage example](#usage), `src/sample.asm` and some extra cases, and compares the `.bin` and `.hex` files with the expected output. The extra cases cover negative immediates and offsets, the range limits, branches forward, backward and to the same line, every register name and number, `$sp` included, comments, blank lines, tabs, CRLF line endings, memory operands, numeric branch and jump targets, and an empty file. The error cases check that invalid input exits with status 1, prints its error message with the line number and writes no output files. The binary is `build/mips-assembler` on Linux and `build\Release\mips-assembler.exe` with the Visual Studio generator.
 
 Visual Studio can open this folder directly as a CMake project. A program started from Visual Studio runs in its build output folder, so copy the `.asm` file there or run the program from a terminal.
 
@@ -55,9 +55,9 @@ v2.0 raw
 00001000000100000000000000000001
 ```
 
-If `<name>.asm` does not exist, the program prints `Error: could not open file` and exits with status 1.
+If `<name>.asm` does not exist, the program prints `Error: could not open file` and exits with status 1. Any other error prints `Error: <message> on line N` and exits with status 1, where N counts every line of the file, blank and comment lines included.
 
-The output files are written only after every line has assembled. After an error or a crash, the program creates no files and leaves any from an earlier run unchanged.
+The output files are written only after every line has assembled. After an error, the program writes no files and leaves any from an earlier run unchanged.
 
 ## Loading the .hex file into Logisim
 
@@ -67,34 +67,38 @@ The `.hex` file uses the `v2.0 raw` format that Logisim reads for memory content
 
 The source is in `src/`:
 
-- `main.cpp` asks for the project name, runs both passes, and writes the `.bin` and `.hex` files.
-- `commands.cpp` picks the function for each mnemonic. `beq`, `bne`, `j` and `jal` also receive the label table.
-- `instructions.cpp` has one function per instruction that builds its 32-bit word from the fields.
-- `registers.cpp` splits the operand text and converts each register and immediate to binary.
-- `converter.cpp` converts decimal numbers and registers (`$name` or `$number`) to binary, and binary to hex.
+- `main.cpp` asks for the project name, checks label names, runs both passes, and writes the `.bin` and `.hex` files.
+- `commands.cpp` has `assembleInstruction`, which finds the mnemonic in the two tables from `instructions.cpp`, or reports `unknown instruction`.
+- `instructions.cpp` has the two tables that map each mnemonic to its function, and one function per instruction that builds its 32-bit word from the operand fields. `beq`, `bne`, `j` and `jal` also receive the label table and the instruction index.
+- `registers.cpp` splits the operands and checks their count, looks up labels, and builds the fields for each instruction format.
+- `converter.cpp` parses decimal numbers with range checks, converts registers (`$name` or `$number`) to binary, and converts binary to hex.
 
-The assembler works in two passes over the file:
+The assembler works in two passes and stops at the first error:
 
-1. **Pass 1** records every label, the text before a `:` on a line, with its line number.
-2. **Pass 2** reads the file again. For each line it removes the label, tabs and leading spaces, splits the mnemonic from its operands, and builds the instruction word. The `.bin` and `.hex` files are written after the last line.
-
-Both passes count every line, so each line must hold one instruction (optionally after a label).
+1. **Pass 1** removes each `#` comment and the spaces around the rest of the line, and skips lines left empty. Each label, a name before a `:`, is recorded with the index of the instruction that follows it. The rest of the line is kept as an instruction, with its line number.
+2. **Pass 2** goes through the kept instructions. It splits each one into its mnemonic and operands, and builds its word. The `.bin` and `.hex` files are written after the last instruction.
 
 ## Supported syntax
 
-- A label is a name followed by `:` at the start of a line, before its instruction: `L1: add $t0, $s1, $s2`. A label on a line of its own is not supported (see [known limitations](#known-limitations)).
-- Separate operands with commas.
-- Registers are written `$name` or `$number` (`$0` to `$31`). See the [registers](#registers) table.
-- Immediates are decimal numbers, and negative values are written with a minus sign: `addi $t0, $t1, -1`. `lw` and `sw` take an offset and a base register: `lw $t0, 4($t1)`.
-- Values must be in range. A value outside its range prints `Error: value out of range (MIN to MAX)!` and exits with status 1:
+- Comments start with `#` and run to the end of the line: `jr $ra # return`.
+- Blank lines, indentation, tabs and spaces around operands are ignored, and CRLF line endings are accepted.
+- A label is a name followed by `:`. It can stand on its own line, come before an instruction (`L1: add $t0, $s1, $s2`), or share a line with another label (`A: B:`). A name starts with a letter, `_` or `.`, and can contain letters, digits, `_`, `.` and `$`. Each label is defined once.
+- Separate operands with commas. Spaces around commas and inside `offset(base)` are optional.
+- Registers are written `$name` or `$number` (`$0` to `$31`), in lower case. See the [registers](#registers) table.
+- Immediates and offsets are decimal numbers, and negative values are written with a minus sign: `addi $t0, $t1, -1`. `lw` and `sw` take an offset and a base register: `lw $t0, 4($t1)`. Other number forms, such as `0xFF` or `10abc`, print `Error: invalid number '...'`.
+- Values must be in range. A value outside its range prints `Error: value out of range (MIN to MAX)`:
   - Shift amounts in `sll` and `srl`: 0 to 31.
   - Immediates of `addi`, `addiu`, `slti` and `sltiu`, and the offsets of `lw` and `sw`: -32768 to 32767.
   - Immediates of `andi`, `ori` and `lui`: 0 to 65535.
   - Branch offsets for `beq` and `bne`, in instructions: -32768 to 32767.
-- A register that is neither `$0` to `$31` nor a register name prints `Error: invalid register '...'` and exits with status 1. For example, `$32`, `$s9` and `t1` without the `$` are all invalid.
-- `beq`, `bne`, `j` and `jal` take a label name as their target.
+  - Numeric jump targets of `j` and `jal`: 0 to 67108863.
+- `beq`, `bne`, `j` and `jal` take a label name or a number. A number goes into the field as it is, so `beq $8, $9, 3` encodes 3 in its immediate field, as [docs/SPEC.md](docs/SPEC.md) describes.
+- Each instruction must have the operands it takes. A wrong count prints `expected N operands, got M`.
+- A register that is neither `$0` to `$31` nor a register name prints `Error: invalid register '...'`. For example, `$32`, `$s9`, `$T0` and `t1` without the `$` are all invalid.
+- A label that is not defined, or is defined twice, prints `undefined label '...'` or `duplicate label '...'`. A label name that breaks the naming rules above prints `invalid label '...'`.
+- Mnemonics and register names are case-sensitive: `ADD` is an unknown instruction.
+- Unknown mnemonics, such as the pseudo-instruction `nop`, and assembler directives, such as `.text`, print `unknown instruction '...'`.
 - The program starts at address `0x00400000`. Instruction `n`, counting from 0, is at `0x00400000 + 4n`.
-- Comments and assembler directives such as `.text` are not supported.
 
 ## Instructions
 
@@ -167,15 +171,8 @@ All 32 registers can be written by number (`$0` to `$31`) or by name.
 
 ## Known limitations
 
-These are current behaviours, confirmed by running the program. None is fixed yet.
+These are current behaviours, confirmed by running the program.
 
-- **Blank lines crash the program**, including a blank last line. It ends with a segmentation fault (status 139 on Linux).
-- **`#` comments are not supported.** A line that starts with `#` crashes the program. A comment after a register operand, as in `jr $ra # return`, prints `Error: invalid register '$ra # return'` and exits with status 1. A comment after an immediate or offset is ignored, but after a label it is read as part of the name, so `j L1 # x` is encoded with the wrong target and no error.
-- **Tabs after the mnemonic.** A tab directly after the mnemonic, as in `add<tab>$t0, $s1, $s2` or `jr<tab>$ra`, crashes the program. Other tabs are removed, so `add $t0,<tab>$s1,<tab>$s2` assembles like `add $t0, $s1, $s2`.
-- **A label on a line of its own crashes the program**, as in `L1:` followed by an instruction on the next line.
-- **Labels must start at column 0.** With leading spaces, as in `  L1: add $t0, $s1, $s2`, a jump to `L1` is encoded with the wrong target and no error.
-- **The number of operands is not checked.** A missing operand is not reported: `add $t0, $t1` exits with status 0 and is encoded as `add $t0, $t1, $t1` (`01294020`), and `mult $t0` as `mult $t0, $t0` (`01080018`). An extra operand is ignored, so `jr $ra, $s9` is encoded as `jr $ra` (`03e00008`).
-- **Numeric targets and undefined labels are not reported.** Branch and jump targets are always looked up as label names, so `beq $t0, $t1, 3`, `j 1000` and a misspelled label are all encoded with a wrong target and no error.
-- **Hex immediates are read as 0.** `addi $t0, $t1, 0xFF` is encoded as `21280000` (immediate 0), with no error.
-- **An unknown mnemonic crashes the program**, as in `foo $t0, $t1`.
-- **Assembler directives crash the program**, as in `.text`.
+- **The project name ends at the first space.** Entering `my prog` reads `my.asm` and writes `my.bin` and `my.hex`.
+- **CR-only line endings are read as one line.** A `#` comment then drops the rest of the file without an error. For example, `jr $ra # c`, CR, `jr $ra`, CR assembles to the single word `03e00008` with status 0.
+- **A directory named `<name>.asm` is assembled as an empty file.** The program exits with status 0 and writes an empty `.bin` and a `.hex` that contains only the `v2.0 raw` header.
