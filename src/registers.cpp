@@ -42,7 +42,7 @@ vector<string> RRL(string line, unordered_map<string, int> labels, int lineNumbe
 	return fields;
 }
 
-vector<string> RRR(string line) { // needs checking
+vector<string> RRR(string line) {
 	string r1, r2, r3;
 
 	size_t startIndex = line.find('$'); // find the '$'

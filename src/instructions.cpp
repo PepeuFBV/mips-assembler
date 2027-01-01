@@ -19,7 +19,7 @@ unordered_map<string, InstructionFn> createInstructionMap(void) {
 	func["mflo"] = mflo;
 	func["mult"] = mult;
 	func["multu"] = multu;
-	func["div"] = divF; // reserved word
+	func["div"] = divF; // clashes with std::div
 	func["divu"] = divu;
 	func["add"] = add;
 	func["addu"] = addu;
