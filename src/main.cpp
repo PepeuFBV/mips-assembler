@@ -22,7 +22,6 @@ bool isValidLabel(const string& label) {
 
 int main() {
 
-    string operation;
     cout << "Enter the project name: ";
     string projectName;
     cin >> projectName;

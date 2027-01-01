@@ -96,11 +96,6 @@ vector<string> RI(string line) {
 	return fields;
 }
 
-vector<string> I(string line) {
-	vector<string> fields = { decimalToBinary(stoi(line), 26) };
-	return fields;
-}
-
 vector<string> RMI(string line) { // used by lw and sw
 	vector<string> operands = splitOperands(line, 2);
 	string r1 = registerToBinary(operands[0], 5);
